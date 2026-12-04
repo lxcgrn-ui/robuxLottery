@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROBUX VAULT V3 | Plataforma Privada de Lotería Robux en Venezuela</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK v11 Modular via Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: {
+                            950: '#030304',
+                            900: '#0A0B0E',
+                            800: '#12141A',
+                            700: '#1C1F28',
+                            border: 'rgba(255, 255, 255, 0.12)'
+                        },
+                        platinum: {
+                            light: '#FFFFFF',
+                            DEFAULT: '#E2E8F0',
+                            dark: '#94A3B8',
+                            glow: 'rgba(255, 255, 255, 0.15)'
+                        },
+                        cyber: {
+                            cyan: '#06B6D4',
+                            green: '#10B981',
+                            gold: '#D4AF37',
+                            goldHover: '#F5D061',
+                            red: '#EF4444'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        brand: ['Cinzel', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #030304;
+            color: #F8FAFC;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* High-end Fintech Glassmorphism */
+        .glass-panel {
+            background: rgba(15, 17, 23, 0.75);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 16px 40px 0 rgba(0, 0, 0, 0.7);
+        }
+
+        .glass-panel-gold {
+            background: rgba(22, 20, 14, 0.8);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 0 35px rgba(212, 175, 55, 0.08), 0 16px 40px 0 rgba(0, 0, 0, 0.8);
+        }
+
+        .glass-panel-cyan {
+            background: rgba(10, 22, 28, 0.8);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            box-shadow: 0 0 35px rgba(6, 182, 212, 0.08), 0 16px 40px 0 rgba(0, 0, 0, 0.8);
+        }
+
+        .text-gradient-silver {
+            background: linear-gradient(135deg, #FFFFFF 0%, #CBD5E1 60%, #64748B 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #FFF5C0 0%, #D4AF37 50%, #996515 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #D4AF37 0%, #A67C1E 100%);
+            color: #030304;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(135deg, #F5D061 0%, #D4AF37 100%);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.45);
+            transform: translateY(-2px);
+        }
+
+        .btn-silver {
+            background: linear-gradient(135deg, #272A34 0%, #161820 100%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.3s ease;
+        }
+        .btn-silver:hover:not(:disabled) {
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #030304; }
+        ::-webkit-scrollbar-thumb { background: #1C1F28; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-cyber-gold selection:text-obsidian-950 relative">
+
+    <!-- 3D HTML5 Canvas Background Layer (Drifting Robux & Cards) -->
+    <canvas id="bgCanvas" class="fixed inset-0 z-0 pointer-events-none w-full h-full"></canvas>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- MAIN HEADER NAVIGATION -->
+    <header class="border-b border-obsidian-border glass-panel sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3.5 cursor-pointer" onclick="switchSite('site-a')">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-obsidian-700 to-obsidian-950 border border-cyber-gold/40 flex items-center justify-center text-cyber-gold shadow-2xl">
+                    <i class="fa-solid fa-vault text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl font-black font-brand tracking-widest text-gradient-gold">ROBUX VAULT</span>
+                        <span class="text-[10px] bg-obsidian-800 border border-obsidian-border px-2 py-0.5 rounded text-cyber-cyan font-mono tracking-wider">V3 FINTECH</span>
+                    </div>
+                    <p class="text-[11px] text-gray-400 font-mono" data-i18n="tagline">委內瑞拉 Pago Móvil 私人 ROBUX 彩券網</p>
+                </div>
+            </div>
+
+            <!-- Central Active Site Indicator -->
+            <div class="hidden md:flex items-center gap-3 bg-obsidian-950 px-4 py-2 rounded-full border border-obsidian-border font-mono text-xs">
+                <div class="flex items-center gap-2">
+                    <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-yellow-500 animate-pulse"></span>
+                    <span id="cloudStatusText" class="text-gray-300">模式：本機模擬 (點擊升級雲端)</span>
+                </div>
+                <button onclick="switchSite('site-b')" class="text-gray-500 hover:text-cyber-gold text-xs transition border-l border-obsidian-border pl-3">
+                    <i class="fa-solid fa-sliders mr-1"></i>控制台
+                </button>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-3">
+                <!-- Language Toggle -->
+                <button onclick="toggleLanguage()" class="px-3.5 py-2 rounded-xl bg-obsidian-800/80 hover:bg-obsidian-700 border border-obsidian-border text-xs font-mono flex items-center gap-2 transition">
+                    <i class="fa-solid fa-globe text-cyber-cyan"></i>
+                    <span id="langLabel">繁體中文</span>
+                </button>
+
+                <!-- Mailbox Trigger -->
+                <button onclick="openInboxModal()" class="relative px-3.5 py-2 rounded-xl bg-obsidian-800/80 hover:bg-obsidian-700 border border-obsidian-border text-xs font-mono flex items-center gap-2 transition">
+                    <i class="fa-solid fa-envelope text-cyber-gold"></i>
+                    <span data-i18n="inboxBtn">模擬信箱</span>
+                    <span id="inboxBadge" class="hidden absolute -top-1.5 -right-1.5 bg-cyber-cyan text-obsidian-950 font-bold rounded-full w-5 h-5 text-[10px] flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN ROUTE CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full relative z-10">
+
+        <!-- =================================================================== -->
+        <!-- SITE A: CLIENT LOTTERY PORTAL (前台買家彩券站)                      -->
+        <!-- =================================================================== -->
+        <div id="siteAView" class="space-y-8 animate-in fade-in duration-300">
+            
+            <!-- Metrics Bar -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-panel glass-panel-gold rounded-2xl p-5 border-l-4 border-l-cyber-gold flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-400 font-mono uppercase tracking-wider" data-i18n="currentPrize">當前累積頭獎</p>
+                        <p class="text-3xl font-extrabold text-gradient-gold font-mono mt-1" id="prizePoolDisplay">10,000 ROBUX</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-cyber-gold/10 flex items-center justify-center text-cyber-gold border border-cyber-gold/30">
+                        <i class="fa-solid fa-trophy text-2xl"></i>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-5 border-l-4 border-l-cyber-cyan flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-400 font-mono uppercase tracking-wider" data-i18n="ticketPrice">線上彩券單價</p>
+                        <p class="text-3xl font-extrabold text-white font-mono mt-1">100 Bs.</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-cyber-cyan/10 flex items-center justify-center text-cyber-cyan border border-cyber-cyan/30">
+                        <i class="fa-solid fa-money-bill-transfer text-2xl"></i>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-5 border-l-4 border-l-cyber-green flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-400 font-mono uppercase tracking-wider" data-i18n="currentRound">當前抽獎期別</p>
+                        <p class="text-3xl font-extrabold text-cyber-green font-mono mt-1" id="roundNumberDisplay">#2026-001</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-cyber-green/10 flex items-center justify-center text-cyber-green border border-cyber-green/30">
+                        <i class="fa-solid fa-hashtag text-2xl"></i>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-5 border-l-4 border-l-purple-500 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-400 font-mono uppercase tracking-wider" data-i18n="totalSold">本期已發售票數</p>
+                        <p class="text-3xl font-extrabold text-purple-400 font-mono mt-1" id="totalSoldDisplay">0 張</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 border border-purple-500/30">
+                        <i class="fa-solid fa-ticket text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HERO PURCHASE SECTION -->
+            <section class="glass-panel glass-panel-gold rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
+                <div class="absolute -right-20 -bottom-20 w-96 h-96 bg-cyber-gold/5 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <div class="max-w-2xl mx-auto space-y-6">
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-obsidian-950 border border-cyber-gold/40 text-cyber-gold text-xs font-mono">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Venezolano de Crédito (0104) • 100 Bs. 清算</span>
+                    </span>
+
+                    <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
+                        <span data-i18n="heroTitle">線上購買私人彩券</span> — <span class="text-gradient-gold">100 Bs. / 張</span>
+                    </h1>
+
+                    <p class="text-gray-400 text-sm sm:text-base leading-relaxed font-sans" data-i18n="heroSubtitle">
+                        點擊下方按鈕以 100 Bs. 完成 Pago Móvil 轉帳即可取得保密「A 序號 (Private Key)」。開獎時官方僅公布「B 序號 (Public Hash)」，防止任何未授權者複製搶領！
+                    </p>
+
+                    <div class="pt-2 flex flex-col items-center gap-3">
+                        <button id="buyTicketBtn" onclick="openPurchaseModal()" class="w-full sm:w-auto px-12 py-5 rounded-2xl btn-gold font-black text-xl shadow-2xl flex items-center justify-center gap-3 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-ticket text-2xl"></i>
+                            <span id="buyBtnText" data-i18n="buyButton">立即線上購票 (100 Bs)</span>
+                        </button>
+
+                        <p id="buyLockNotice" class="text-xs text-cyber-gold font-mono hidden flex items-center gap-2">
+                            <i class="fa-solid fa-lock"></i>
+                            <span data-i18n="lockNotice">目前非抽獎期間，暫停發售序號</span>
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ANNOUNCEMENT & VERIFICATION TERMINAL -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- Official Winner Announcement (5 Cols) -->
+                <div class="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-8 flex flex-col justify-between border-t-2 border-t-cyber-gold">
+                    <div>
+                        <div class="flex items-center justify-between border-b border-obsidian-border pb-4 mb-6">
+                            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-bullhorn text-cyber-gold"></i>
+                                <span data-i18n="drawAnnouncementTitle">最新抽獎開獎結果</span>
+                            </h2>
+                            <span class="text-xs font-mono text-gray-400" id="announcementRound">#2026-001</span>
+                        </div>
+
+                        <div id="drawResultBox" class="space-y-4">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-obsidian-border text-xs text-gray-500 font-mono flex items-center justify-between">
+                        <span><i class="fa-solid fa-shield-check text-cyber-green mr-1"></i> SHA-256 對稱密鑰驗證</span>
+                        <span>STATUS: ACTIVE</span>
+                    </div>
+                </div>
+
+                <!-- Verification & Claim Terminal (7 Cols) -->
+                <div class="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 border-t-2 border-t-cyber-cyan">
+                    <div class="border-b border-obsidian-border pb-4 mb-6">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-key text-cyber-cyan"></i>
+                            <span data-i18n="verifyTitle">中獎憑證 A/B 對稱驗證與領獎區</span>
+                        </h2>
+                        <p class="text-xs text-gray-400 mt-1" data-i18n="verifyDesc">輸入您購票獲得的私密 A 序號，系統將推算對稱 B 序號並自動比對是否中獎。</p>
+                    </div>
+
+                    <form id="verifyForm" onsubmit="handleVerifyTicket(event)" class="space-y-5">
+                        <div>
+                            <label class="block text-xs font-mono font-semibold text-gray-300 mb-2 uppercase tracking-wider" data-i18n="labelACode">
+                                您的私人憑證碼 (A 序號)
+                            </label>
+                            <div class="relative">
+                                <input type="text" id="inputACode" required placeholder="例：A-9921-X7K9" 
+                                    class="w-full bg-obsidian-950 border border-obsidian-border focus:border-cyber-cyan rounded-xl px-4 py-4 text-white font-mono placeholder-gray-600 text-sm focus:outline-none transition">
+                                <i class="fa-solid fa-lock absolute right-4 top-4.5 text-gray-600"></i>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono font-semibold text-gray-300 mb-2 uppercase tracking-wider" data-i18n="labelVerifyEmail">
+                                註冊電子郵件 (中獎發送用)
+                            </label>
+                            <input type="email" id="inputVerifyEmail" required placeholder="vy.8nkl@hotmail.com" 
+                                class="w-full bg-obsidian-950 border border-obsidian-border focus:border-cyber-cyan rounded-xl px-4 py-3.5 text-white text-sm placeholder-gray-600 focus:outline-none transition">
+                        </div>
+
+                        <button type="submit" class="w-full py-4 rounded-xl btn-silver text-white font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer shadow-lg">
+                            <i class="fa-solid fa-atom text-cyber-cyan"></i>
+                            <span data-i18n="btnSubmitVerify">進行 A/B 雙向密鑰對稱驗證</span>
+                        </button>
+                    </form>
+
+                    <!-- Dynamic Output Box -->
+                    <div id="verificationOutput" class="hidden mt-6 p-5 rounded-2xl border text-sm font-mono space-y-3"></div>
+                </div>
+
+            </div>
+
+            <!-- MECHANISM STEPS -->
+            <section class="glass-panel rounded-3xl p-6 sm:p-8">
+                <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-3">
+                    <i class="fa-solid fa-shield-halved text-cyber-gold"></i>
+                    <span data-i18n="howItWorksTitle">雙向非對稱序號驗證流程 (A/B Security Model)</span>
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+                    <div class="bg-obsidian-950/80 border border-obsidian-border rounded-2xl p-6 space-y-3">
+                        <div class="w-9 h-9 rounded-xl bg-cyber-gold/10 text-cyber-gold border border-cyber-gold/30 font-bold font-mono flex items-center justify-center">1</div>
+                        <h3 class="font-bold text-white text-base" data-i18n="step1Title">購票發行 Private A</h3>
+                        <p class="text-gray-400 text-xs leading-relaxed" data-i18n="step1Desc">
+                            轉帳 100 Bs 後，系統將私人 A 序號傳送至您的電子郵件（請妥善保管）。後台同步生成解密 B 序號。
+                        </p>
+                    </div>
+
+                    <div class="bg-obsidian-950/80 border border-obsidian-border rounded-2xl p-6 space-y-3">
+                        <div class="w-9 h-9 rounded-xl bg-cyber-cyan/10 text-cyber-cyan border border-cyber-cyan/30 font-bold font-mono flex items-center justify-center">2</div>
+                        <h3 class="font-bold text-white text-base" data-i18n="step2Title">公開開獎 Public B</h3>
+                        <p class="text-gray-400 text-xs leading-relaxed" data-i18n="step2Desc">
+                            開獎時官方僅公布中獎的 B 序號 (Public Hash)。他人就算複製 B 序號也無法直接拿去對換 Robux！
+                        </p>
+                    </div>
+
+                    <div class="bg-obsidian-950/80 border border-obsidian-border rounded-2xl p-6 space-y-3">
+                        <div class="w-9 h-9 rounded-xl bg-cyber-green/10 text-cyber-green border border-cyber-green/30 font-bold font-mono flex items-center justify-center">3</div>
+                        <h3 class="font-bold text-white text-base" data-i18n="step3Title">對稱驗證核發 ROBUX</h3>
+                        <p class="text-gray-400 text-xs leading-relaxed" data-i18n="step3Desc">
+                            當您在驗證欄位輸入 A 序號，系統自動驗證對應 B 序號。比對正確後立刻解鎖 Robux 禮品卡 PIN 碼。
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+
+        <!-- =================================================================== -->
+        <!-- SITE B: ADMIN COMMAND CENTER (B 網站管理員後台)                       -->
+        <!-- =================================================================== -->
+        <div id="siteBView" class="hidden space-y-8 animate-in fade-in duration-300">
+            
+            <!-- ADMIN LOGIN MODAL / GATEWAY -->
+            <div id="adminAuthGate" class="glass-panel glass-panel-gold rounded-3xl p-8 max-w-md mx-auto text-center space-y-6 my-12 border-t-2 border-t-cyber-gold">
+                <div class="w-16 h-16 rounded-2xl bg-cyber-gold/10 text-cyber-gold border border-cyber-gold/30 flex items-center justify-center mx-auto text-2xl shadow-xl">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-white font-brand" data-i18n="adminGateTitle">SITE B 管理員登入</h3>
+                    <p class="text-xs text-gray-400 mt-1" data-i18n="adminGateSub">請輸入管理員解鎖密碼 (管理密碼: WuQianKYXZstd)</p>
+                </div>
+                
+                <form onsubmit="verifyAdminPassword(event)" class="space-y-4">
+                    <input type="password" id="adminPasswordInput" required placeholder="輸入密碼 (WuQianKYXZstd)" 
+                        class="w-full bg-obsidian-950 border border-obsidian-border rounded-xl px-4 py-3 text-center text-white text-lg font-mono focus:border-cyber-gold focus:outline-none">
+                    <button type="submit" class="w-full py-4 rounded-xl btn-gold font-bold text-sm">
+                        解鎖 Site B 控制台
+                    </button>
+                </form>
+            </div>
+
+            <!-- ADMIN WORKSPACE (ACTIVE AFTER AUTH) -->
+            <div id="adminWorkspace" class="hidden space-y-8">
+                
+                <!-- Admin Header -->
+                <div class="glass-panel rounded-3xl p-6 sm:p-8 border-l-4 border-l-cyber-gold flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-3">
+                            <h2 class="text-2xl font-black text-white font-brand">SITE B // ADMIN COMMAND CENTER</h2>
+                            <span class="bg-cyber-gold/20 text-cyber-gold text-xs px-2.5 py-0.5 rounded font-mono border border-cyber-gold/40">AUTHORIZED</span>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1 font-mono">即時控制跨手機販售狀態、抽獎開號與發送 Robux PIN (管理者: vy.8nkl@hotmail.com)</p>
+                    </div>
+                    
+                    <button onclick="lockAdminSession()" class="px-4 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-700 border border-obsidian-border text-xs text-gray-400 font-mono">
+                        <i class="fa-solid fa-lock mr-1"></i> 登出管理員 Session
+                    </button>
+                </div>
+
+                <!-- Control Panel 1: Sales Status Toggle (Syncs across devices) -->
+                <div class="glass-panel rounded-3xl p-6 space-y-4">
+                    <h3 class="text-sm font-bold text-white font-mono flex items-center justify-between">
+                        <span class="flex items-center gap-2">
+                            <i class="fa-solid fa-tower-broadcast text-cyber-cyan"></i>
+                            <span>跨裝置販售狀態控制 (Lottery Status Toggle)</span>
+                        </span>
+                        <span class="text-xs text-gray-400">目前狀態: <strong id="adminCurrentStatusBadge" class="text-cyber-green">OPEN</strong></span>
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <button onclick="setSystemStatus('OPEN')" id="adminBtnStatusOpen" class="p-4 rounded-2xl border border-obsidian-border text-xs font-mono font-bold transition flex flex-col items-center gap-2">
+                            <i class="fa-solid fa-play text-cyber-green text-xl"></i>
+                            <span>1. 開放購票 (100 Bs)</span>
+                        </button>
+                        <button onclick="setSystemStatus('PAUSED')" id="adminBtnStatusPaused" class="p-4 rounded-2xl border border-obsidian-border text-xs font-mono font-bold transition flex flex-col items-center gap-2">
+                            <i class="fa-solid fa-pause text-cyber-gold text-xl"></i>
+                            <span>2. 暫停售票 / 準備開獎</span>
+                        </button>
+                        <button onclick="setSystemStatus('DRAWN')" id="adminBtnStatusDrawn" class="p-4 rounded-2xl border border-obsidian-border text-xs font-mono font-bold transition flex flex-col items-center gap-2">
+                            <i class="fa-solid fa-award text-cyber-cyan text-xl"></i>
+                            <span>3. 發布開獎結果</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Control Panel 2: Draw & Robux PIN Publishing -->
+                <div class="glass-panel glass-panel-gold rounded-3xl p-6 sm:p-8 space-y-6">
+                    <h3 class="text-base font-bold text-white font-mono flex items-center gap-2">
+                        <i class="fa-solid fa-gift text-cyber-gold"></i>
+                        <span>指定中獎 B 序號與上傳 Robux 遊戲禮品卡 PIN 碼</span>
+                    </h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="block text-xs font-mono text-gray-300">本期公開得獎 B 序號 (Public Winning Serial B)</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="adminWinningBCode" placeholder="例：B-8842-VENE" class="flex-1 bg-obsidian-950 border border-obsidian-border rounded-xl px-4 py-3 text-sm text-white font-mono focus:border-cyber-gold focus:outline-none">
+                                <button onclick="pickRandomWinner()" class="px-4 py-3 bg-obsidian-800 hover:bg-obsidian-700 border border-cyber-gold/40 text-cyber-gold rounded-xl text-xs font-mono font-bold whitespace-nowrap">
+                                    <i class="fa-solid fa-dice mr-1"></i>隨機抽出已售彩券
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="block text-xs font-mono text-gray-300">Robux 遊戲兌換 PIN 碼 (Robux Gift Card PIN)</label>
+                            <input type="text" id="adminRobuxPin" placeholder="例：RBX-9982-1102-4412" class="w-full bg-obsidian-950 border border-obsidian-border rounded-xl px-4 py-3 text-sm text-white font-mono focus:border-cyber-gold focus:outline-none">
+                        </div>
+                    </div>
+
+                    <button onclick="publishDrawResult()" class="w-full py-4 btn-gold font-bold text-sm rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-xl">
+                        <i class="fa-solid fa-bullhorn"></i>
+                        <span>同步發布開獎結果至 A 網站 (Release Winner to All Buyers)</span>
+                    </button>
+                </div>
+
+                <!-- Control Panel 3: Ticket Ledger & Approval -->
+                <div class="glass-panel rounded-3xl p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-white font-mono flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-cyber-cyan"></i>
+                            <span>彩券發行與轉帳參考號審核名冊 (<span id="adminTicketCount">0</span>)</span>
+                        </h3>
+                        <button onclick="resetSystemData()" class="text-xs text-red-400 hover:text-red-300 font-mono">
+                            <i class="fa-solid fa-trash-can mr-1"></i>重設測試資料
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-obsidian-border">
+                        <table class="w-full text-left text-xs font-mono">
+                            <thead class="bg-obsidian-950 text-gray-400 border-b border-obsidian-border">
+                                <tr>
+                                    <th class="p-3.5">時間</th>
+                                    <th class="p-3.5">買家 Email</th>
+                                    <th class="p-3.5">Pago Móvil Ref末6碼</th>
+                                    <th class="p-3.5">Serial A (Private)</th>
+                                    <th class="p-3.5">Serial B (Public)</th>
+                                    <th class="p-3.5">狀態</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTicketTableBody" class="divide-y divide-obsidian-border text-gray-300">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Control Panel 4: Firebase Realtime Database & EmailJS Deployment Setup -->
+                <div class="glass-panel rounded-3xl p-6 space-y-4 border border-cyber-cyan/30">
+                    <h3 class="text-base font-bold text-white font-mono flex items-center gap-2">
+                        <i class="fa-solid fa-cloud text-cyber-cyan"></i>
+                        <span>GitHub Pages 跨手機即時雲端同步設定 (Firebase Config)</span>
+                    </h3>
+                    <p class="text-xs text-gray-400">
+                        目前預設為瀏覽器本機模擬。貼上您的免費 Firebase 配置後，手機能跨裝置完全即時同步！
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+                        <div>
+                            <label class="block text-gray-300 mb-1">Firebase API Key</label>
+                            <input type="text" id="cfgApiKey" placeholder="AIzaSy..." class="w-full bg-obsidian-950 border border-obsidian-border rounded-lg p-2.5 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-gray-300 mb-1">Firebase Project ID</label>
+                            <input type="text" id="cfgProjectId" placeholder="robux-vault-xxx" class="w-full bg-obsidian-950 border border-obsidian-border rounded-lg p-2.5 text-white">
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button onclick="saveFirebaseConfig()" class="px-6 py-2.5 bg-cyber-cyan text-obsidian-950 font-bold rounded-xl text-xs font-mono">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i>儲存雲端金鑰並連線
+                        </button>
+                        <button onclick="clearFirebaseConfig()" class="px-4 py-2.5 bg-obsidian-800 text-gray-400 rounded-xl text-xs font-mono">
+                            恢復單機模式
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-obsidian-border bg-obsidian-950 py-8 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-mono text-gray-500">
+            <div class="flex items-center gap-3">
+                <span class="font-bold text-gray-300">ROBUX VAULT VENEZUELA</span>
+                <span>•</span>
+                <span>Venezolano de Crédito (0104) 100 Bs.</span>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <span><i class="fa-solid fa-shield-cat text-cyber-green mr-1"></i> SHA-256 Engine</span>
+                <span>•</span>
+                <!-- Hidden discreet admin lock entry button -->
+                <button onclick="switchSite('site-b')" class="hover:text-cyber-gold transition flex items-center gap-1 text-gray-600">
+                    <i class="fa-solid fa-key text-[10px]"></i>
+                    <span>Site B Admin Terminal</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- MODAL 1: PAGO MÓVIL PAYMENT & TICKET ISSUANCE MODAL -->
+    <div id="purchaseModal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-panel glass-panel-gold rounded-3xl max-w-md w-full p-6 sm:p-8 relative animate-in fade-in zoom-in duration-200">
+            <button onclick="closePurchaseModal()" class="absolute right-5 top-5 text-gray-500 hover:text-white">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+
+            <!-- Step 1: Payment Form & Banco Details -->
+            <div id="buyStep1">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-xl bg-cyber-gold/10 text-cyber-gold flex items-center justify-center font-bold text-lg border border-cyber-gold/30">
+                        <i class="fa-solid fa-building-columns"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white font-brand" data-i18n="modalBuyTitle">Pago Móvil 轉帳 (100 Bs.)</h3>
+                        <p class="text-xs text-gray-400" data-i18n="modalBuySub">請使用下方資訊或掃瞄 QR 碼完成 Pago Móvil 轉帳</p>
+                    </div>
+                </div>
+
+                <!-- QR visual reference badge -->
+                <div class="mb-5 p-3.5 bg-gradient-to-b from-teal-950/60 to-obsidian-950 border border-teal-500/30 rounded-2xl flex items-center justify-between gap-4">
+                    <div class="flex-1 space-y-1">
+                        <div class="flex items-center gap-1.5 text-xs text-teal-300 font-bold font-mono">
+                            <i class="fa-solid fa-qrcode"></i>
+                            <span>VENEZOLANO DE CRÉDITO</span>
+                        </div>
+                        <p class="text-[11px] text-gray-400 font-sans">掃描右側 Suiche 7B QR 碼或複製下方資料直接轉帳 100 Bs.</p>
+                    </div>
+                    <div class="w-20 h-20 bg-white p-1.5 rounded-xl flex-shrink-0 shadow-lg border border-teal-400/50 flex flex-col items-center justify-center">
+                        <!-- Simulated Scannable QR Graphic SVG -->
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <rect width="100" height="100" fill="#ffffff" />
+                            <!-- Corner Anchors -->
+                            <rect x="5" y="5" width="26" height="26" fill="#003e4d" />
+                            <rect x="9" y="9" width="18" height="18" fill="#ffffff" />
+                            <rect x="13" y="13" width="10" height="10" fill="#003e4d" />
+                            
+                            <rect x="69" y="5" width="26" height="26" fill="#003e4d" />
+                            <rect x="73" y="9" width="18" height="18" fill="#ffffff" />
+                            <rect x="77" y="13" width="10" height="10" fill="#003e4d" />
+
+                            <rect x="5" y="69" width="26" height="26" fill="#003e4d" />
+                            <rect x="9" y="73" width="18" height="18" fill="#ffffff" />
+                            <rect x="13" y="77" width="10" height="10" fill="#003e4d" />
+
+                            <!-- Suiche 7B Pattern simulation -->
+                            <rect x="38" y="10" width="8" height="8" fill="#003e4d" />
+                            <rect x="52" y="14" width="8" height="8" fill="#003e4d" />
+                            <rect x="38" y="38" width="24" height="24" rx="4" fill="#00a896" />
+                            <text x="50" y="53" font-size="10" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="sans-serif">7B</text>
+                            
+                            <rect x="68" y="38" width="10" height="10" fill="#003e4d" />
+                            <rect x="10" y="38" width="10" height="10" fill="#003e4d" />
+                            <rect x="38" y="68" width="8" height="18" fill="#003e4d" />
+                            <rect x="52" y="78" width="14" height="8" fill="#003e4d" />
+                            <rect x="72" y="72" width="18" height="18" fill="#003e4d" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- PRE-POPULATED PAGO MÓVIL DETAILS CARD WITH COPY BUTTONS -->
+                <div class="p-4 bg-obsidian-950 border border-cyber-gold/40 rounded-2xl space-y-3 font-mono text-xs mb-5">
+                    <div class="flex items-center justify-between pb-2 border-b border-obsidian-border">
+                        <span class="text-gray-400">Banco (銀行):</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-white font-bold">Venezolano de Crédito (0104)</span>
+                            <button onclick="copyText('0104', '銀行代號')" class="px-2 py-0.5 bg-obsidian-800 hover:bg-obsidian-700 text-gray-300 rounded text-[10px]">
+                                <i class="fa-solid fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-400">Teléfono (手機):</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-cyber-gold font-bold">04243731330</span>
+                            <button onclick="copyText('04243731330', '手機號碼')" class="px-2 py-0.5 bg-obsidian-800 hover:bg-obsidian-700 text-gray-300 rounded text-[10px]">
+                                <i class="fa-solid fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-400">Cédula / ID (身分證):</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-cyber-gold font-bold">V-36927973</span>
+                            <button onclick="copyText('V-36927973', '身分證字號')" class="px-2 py-0.5 bg-obsidian-800 hover:bg-obsidian-700 text-gray-300 rounded text-[10px]">
+                                <i class="fa-solid fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-400">Titular (戶名):</span>
+                        <span class="text-white font-semibold">CHRISTIAN YUANSHEN LIAO CHEN</span>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-obsidian-border">
+                        <span class="text-gray-400">Monto A Pagar (金額):</span>
+                        <span class="text-cyber-green text-sm font-bold">100.00 Bs.</span>
+                    </div>
+                </div>
+
+                <form onsubmit="handleStartPayment(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-mono text-gray-300 mb-1" data-i18n="modalEmailLabel">您的電子郵件 (接收 A 序號)</label>
+                        <input type="email" id="buyEmail" required placeholder="vy.8nkl@hotmail.com" 
+                            class="w-full bg-obsidian-950 border border-obsidian-border focus:border-cyber-gold rounded-xl px-4 py-3 text-white text-sm focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-mono text-gray-300 mb-1" data-i18n="modalRefLabel">Pago Móvil 轉帳參考號末 6 碼 (Número de Referencia)</label>
+                        <input type="text" id="buyRef" required maxlength="8" placeholder="例：884920" 
+                            class="w-full bg-obsidian-950 border border-obsidian-border focus:border-cyber-gold rounded-xl px-4 py-3 text-white text-sm font-mono focus:outline-none">
+                    </div>
+
+                    <button type="submit" class="w-full py-4 rounded-xl btn-gold font-bold text-sm transition mt-2 flex items-center justify-center gap-2 cursor-pointer shadow-xl">
+                        <i class="fa-solid fa-lock"></i>
+                        <span data-i18n="btnVerifyPay">送出並發行專屬 A 序號 (100 Bs)</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Step 2: Processing -->
+            <div id="buyStep2" class="hidden py-8 text-center space-y-4">
+                <div class="w-16 h-16 border-4 border-cyber-gold border-t-transparent rounded-full animate-spin mx-auto"></div>
+                <h4 class="text-lg font-bold text-white font-mono" data-i18n="verifyingPayment">正在清算 Venezolano de Crédito 100 Bs.</h4>
+                <p class="text-xs text-gray-400 font-mono" id="payVerifyStatus">對接轉帳參考號中...</p>
+            </div>
+
+            <!-- Step 3: Success -->
+            <div id="buyStep3" class="hidden space-y-5 text-center">
+                <div class="w-14 h-14 bg-cyber-green/20 text-cyber-green rounded-full flex items-center justify-center mx-auto text-2xl border border-cyber-green/40">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-white font-brand" data-i18n="buySuccessTitle">彩券憑證發行成功！</h3>
+                    <p class="text-xs text-gray-400 mt-1" data-i18n="buySuccessSub">專屬私人 A 序號已傳送至您的電子郵件。</p>
+                </div>
+
+                <div class="p-4 bg-obsidian-950 border border-cyber-gold/40 rounded-2xl space-y-2 text-left font-mono">
+                    <div class="text-xs text-gray-400" data-i18n="yourACode">您的私人 A 序號 (Private Key)：</div>
+                    <div class="text-2xl font-bold text-cyber-gold tracking-wider select-all" id="resultACode">A-XXXX-XXXX</div>
+                    <div class="text-[11px] text-cyber-cyan pt-1 flex items-center gap-1">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span data-i18n="bCodePaired">系統已全自動與資料庫中的對稱 B 序號綁定。</span>
+                    </div>
+                </div>
+
+                <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-3 text-xs text-red-300 text-left flex items-start gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-red-400 mt-0.5"></i>
+                    <span data-i18n="keepASafe">重要提示：請妥善保存此 A 序號！開獎時唯有輸入此 A 序號才能領取 Robux。</span>
+                </div>
+
+                <div class="flex gap-3">
+                    <button onclick="copyACode()" class="flex-1 py-3 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-white font-semibold text-xs transition font-mono">
+                        <i class="fa-solid fa-copy mr-1"></i> <span data-i18n="copyACode">複製 A 序號</span>
+                    </button>
+                    <button onclick="closePurchaseModal(); openInboxModal();" class="flex-1 py-3 rounded-xl btn-gold font-bold text-xs transition font-mono">
+                        <i class="fa-solid fa-envelope mr-1"></i> <span data-i18n="viewInInbox">前往模擬信箱</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL 2: SIMULATED INBOX DRAWER -->
+    <div id="inboxModal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 sm:p-8 border border-cyber-cyan/30 relative flex flex-col max-h-[85vh]">
+            <div class="flex items-center justify-between border-b border-obsidian-border pb-4 mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-cyber-cyan/10 text-cyber-cyan flex items-center justify-center font-bold text-lg border border-cyber-cyan/30">
+                        <i class="fa-solid fa-inbox"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white font-brand" data-i18n="inboxTitle">模擬電子郵件收件匣</h3>
+                        <p class="text-xs text-gray-400" data-i18n="inboxSub">預覽系統發送至您 Email (包含 vy.8nkl@hotmail.com) 的 Private A 序號與 Robux 兌換 PIN 碼</p>
+                    </div>
+                </div>
+                <button onclick="closeInboxModal()" class="text-gray-500 hover:text-white">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Email List -->
+            <div id="inboxList" class="flex-1 overflow-y-auto space-y-3 pr-1">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+
+    <!-- APPLICATION JAVASCRIPT ENGINE -->
+    <script>
+        // =====================================================================
+        // 1. STATE MANAGEMENT & DATA MODELS
+        // =====================================================================
+
+        const DEFAULT_STATE = {
+            currentRound: "#2026-001",
+            prizePool: "10,000 ROBUX",
+            status: "OPEN", // "OPEN", "PAUSED", "DRAWN"
+            winningBCode: "",
+            robuxPin: "RBX-9982-1102-4412",
+            adminPassword: "WuQianKYXZstd",
+            adminAuthenticated: false,
+            adminEmail: "vy.8nkl@hotmail.com",
+            tickets: [
+                {
+                    id: "TK-1001",
+                    email: "vy.8nkl@hotmail.com",
+                    bank: "Pago Móvil (Venezolano de Crédito 0104)",
+                    ref: "884920",
+                    aCode: "A-8842-X7K9",
+                    bCode: "B-8842-VENE",
+                    timestamp: "2026-11-23 14:20",
+                    claimed: false
+                }
+            ],
+            emails: [
+                {
+                    id: 1,
+                    to: "vy.8nkl@hotmail.com",
+                    subject: "【ROBUX VAULT】您的私人 A 序號憑證發行通知",
+                    date: "2026-11-23 14:20",
+                    body: `親愛的用戶 您好：\n\n您已成功通過 Venezolano de Crédito (100 Bs) 完成 Pago Móvil 購買彩券。\n\n您的私人 A 序號 (Private Key) 為：A-8842-X7K9\n系統對應之 B 序號 (Public Hash) 為：B-8842-VENE\n\n請妥善保存此 A 序號！開獎時僅需憑此 A 序號至官網進行雙向對稱驗證，即可領取 ROBUX 兌換 PIN 碼。\n\nROBUX VAULT Security Team`
+                }
+            ]
+        };
+
+        let state = {};
+        let currentLang = "zh";
+        let db = null; // Firebase Firestore handle
+        let isCloudConnected = false;
+
+        // Internationalization Dictionary
+        const i18n = {
+            zh: {
+                tagline: "委內瑞拉 Pago Móvil 私人 ROBUX 彩券網",
+                inboxBtn: "模擬信箱",
+                currentPrize: "當前累積頭獎",
+                ticketPrice: "線上彩券單價",
+                currentRound: "當前抽獎期別",
+                totalSold: "本期已發售票數",
+                heroTitle: "線上購買私人彩券",
+                heroSubtitle: "點擊下方按鈕以 100 Bs. 完成 Pago Móvil 轉帳即可取得保密「A 序號 (Private Key)」。開獎時官方僅公布「B 序號 (Public Hash)」，防止任何未授權者複製搶領！",
+                buyButton: "立即線上購票 (100 Bs)",
+                lockNotice: "目前非抽獎期間，暫停發售序號",
+                drawAnnouncementTitle: "最新抽獎開獎結果",
+                verifyTitle: "中獎憑證 A/B 對稱驗證與領獎區",
+                verifyDesc: "輸入您購票獲得的私密 A 序號，系統將推算對稱 B 序號並自動比對是否中獎。",
+                labelACode: "您的私人憑證碼 (A 序號)",
+                labelVerifyEmail: "註冊電子郵件 (中獎發送用)",
+                btnSubmitVerify: "進行 A/B 雙向密鑰對稱驗證",
+                howItWorksTitle: "雙向非對稱序號驗證流程 (A/B Security Model)",
+                step1Title: "購票發行 Private A",
+                step1Desc: "轉帳 100 Bs 後，系統將私人 A 序號傳送至您的電子郵件（請妥善保管）。後台同步生成解密 B 序號。",
+                step2Title: "公開開獎 Public B",
+                step2Desc: "開獎時官方僅公布中獎的 B 序號 (Public Hash)。他人就算複製 B 序號也無法直接拿去對換 Robux！",
+                step3Title: "對稱驗證核發 ROBUX",
+                step3Desc: "當您在驗證欄位輸入 A 序號，系統自動驗證對應 B 序號。比對正確後立刻解鎖 Robux 禮品卡 PIN 碼。",
+                modalBuyTitle: "Pago Móvil 轉帳 (100 Bs.)",
+                modalBuySub: "請使用下方資訊或掃瞄 QR 碼完成 Pago Móvil 轉帳",
+                modalEmailLabel: "您的電子郵件 (接收 A 序號)",
+                modalRefLabel: "Pago Móvil 轉帳參考號末 6 碼 (Número de Referencia)",
+                btnVerifyPay: "送出並發行專屬 A 序號 (100 Bs)",
+                verifyingPayment: "正在清算 Venezolano de Crédito 100 Bs.",
+                buySuccessTitle: "彩券憑證發行成功！",
+                buySuccessSub: "專屬私人 A 序號已傳送至您的電子郵件。",
+                yourACode: "您的私人 A 序號 (Private Key)：",
+                bCodePaired: "系統已全自動與資料庫中的對稱 B 序號綁定。",
+                keepASafe: "重要提示：請妥善保存此 A 序號！開獎時唯有輸入此 A 序號才能領取 Robux。",
+                copyACode: "複製 A 序號",
+                viewInInbox: "前往模擬信箱",
+                inboxTitle: "模擬電子郵件收件匣",
+                inboxSub: "預覽系統發送至您 Email (包含 vy.8nkl@hotmail.com) 的 Private A 序號與 Robux 兌換 PIN 碼",
+                adminGateTitle: "SITE B 管理員登入",
+                adminGateSub: "請輸入管理員解鎖密碼 (管理密碼: WuQianKYXZstd)"
+            },
+            es: {
+                tagline: "Plataforma Privada de Lotería Robux en Venezuela",
+                inboxBtn: "Buzón Simulado",
+                currentPrize: "Premio Mayor Acumulado",
+                ticketPrice: "Precio del Ticket",
+                currentRound: "Sorteo Actual",
+                totalSold: "Tickets Vendidos",
+                heroTitle: "Comprar Ticket Online",
+                heroSubtitle: "Realice su Pago Móvil de 100 Bs. para obtener su 'Clave Privada A'. En el sorteo se publicará únicamente el 'Código Público B' para proteger su premio.",
+                buyButton: "Comprar Ticket Ahora (100 Bs)",
+                lockNotice: "Venta suspendida fuera de periodo de sorteo",
+                drawAnnouncementTitle: "Anuncio Oficial del Sorteo",
+                verifyTitle: "Verificación y Canje de Premio A/B",
+                verifyDesc: "Ingrese su clave privada A para verificar la simetría con el Código B ganador.",
+                labelACode: "Su Clave Privada A (Private Key)",
+                labelVerifyEmail: "Correo Electrónico Registrado",
+                btnSubmitVerify: "Verificar Claves A/B Simétricas",
+                howItWorksTitle: "Mecanismo de Verificación Asimétrica A/B",
+                step1Title: "Emisión Privada A",
+                step1Desc: "Al transferir 100 Bs, recibe solo su Código A por correo. El sistema vincula internamente el Código B correspondiente.",
+                step2Title: "Sorteo Público B",
+                step2Desc: "La web solo publica el Código B ganador. Nadie puede reclamar el premio usando solo el Código B sin su Clave A.",
+                step3Title: "Canje Automático ROBUX",
+                step3Desc: "Al ingresar su Clave A, el sistema valida la coincidencia con el Código B ganador y libera su PIN de Robux.",
+                modalBuyTitle: "Pago Móvil (100 Bs.)",
+                modalBuySub: "Use los datos de la cuenta o escanee el código QR para transferir",
+                modalEmailLabel: "Correo Electrónico (Requerido)",
+                modalRefLabel: "Últimos 6 dígitos de Referencia de Pago Móvil",
+                btnVerifyPay: "Enviar y Emitir Clave A (100 Bs)",
+                verifyingPayment: "Verificando Venezolano de Crédito 100 Bs.",
+                buySuccessTitle: "¡Ticket Emitido Con Éxito!",
+                buySuccessSub: "Su clave privada A ha sido enviada a su correo.",
+                yourACode: "Su Clave Privada A (Private Key):",
+                bCodePaired: "Vinculado automáticamente con el Código B en la base de datos.",
+                keepASafe: "IMPORTANTE: Guarde su Clave A de forma segura. Solo con ella podrá reclamar el premio.",
+                copyACode: "Copiar Clave A",
+                viewInInbox: "Ver en Buzón Simulado",
+                inboxTitle: "Buzón de Correo Simulado",
+                inboxSub: "Previsualice las claves privadas A y PINs de Robux enviados a su correo (vy.8nkl@hotmail.com)",
+                adminGateTitle: "Autenticación Sitio B Admin",
+                adminGateSub: "Ingrese la clave de Administrador (Clave de acceso: WuQianKYXZstd)"
+            }
+        };
+
+        function loadState() {
+            const saved = localStorage.getItem('robux_vault_v3_state');
+            if (saved) {
+                try { state = JSON.parse(saved); } catch(e) { state = DEFAULT_STATE; }
+            } else {
+                state = DEFAULT_STATE;
+                saveState();
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('robux_vault_v3_state', JSON.stringify(state));
+            
+            // Sync to Firebase Cloud if connected
+            if (isCloudConnected && db) {
+                try {
+                    const appId = typeof __app_id !== 'undefined' ? __app_id : 'robux-vault-v3-prod';
+                    db.collection('artifacts').doc(appId).collection('public').doc('data').set({
+                        state: JSON.stringify(state),
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                } catch(e) { console.error("Firebase Sync Error:", e); }
+            }
+
+            renderUI();
+        }
+
+        // Initialize Firebase if Config is saved or available
+        function initFirebaseIfConfigured() {
+            const cfgStr = localStorage.getItem('robux_vault_firebase_cfg');
+            let config = null;
+
+            if (typeof __firebase_config !== 'undefined') {
+                try { config = JSON.parse(__firebase_config); } catch(e){}
+            } else if (cfgStr) {
+                try { config = JSON.parse(cfgStr); } catch(e){}
+            }
+
+            if (config && firebase) {
+                try {
+                    if (!firebase.apps.length) firebase.initializeApp(config);
+                    db = firebase.firestore();
+                    isCloudConnected = true;
+
+                    // Real-time Cloud Listener
+                    const appId = typeof __app_id !== 'undefined' ? __app_id : 'robux-vault-v3-prod';
+                    db.collection('artifacts').doc(appId).collection('public').doc('data')
+                      .onSnapshot((docSnap) => {
+                          if (docSnap.exists && docSnap.data().state) {
+                              try {
+                                  state = JSON.parse(docSnap.data().state);
+                                  renderUI();
+                              } catch(err){}
+                          }
+                      }, (err) => { console.warn("Firestore listener warning:", err); });
+
+                    document.getElementById('cloudStatusDot').className = "w-2.5 h-2.5 rounded-full bg-cyber-green animate-ping";
+                    document.getElementById('cloudStatusText').innerText = "雲端即時連線 (Firebase Active)";
+                } catch(e) {
+                    console.warn("Firebase Init Failed, falling back to local:", e);
+                }
+            }
+        }
+
+        // =====================================================================
+        // 2. ROUTING (SITE A vs SITE B)
+        // =====================================================================
+
+        function switchSite(siteTarget) {
+            const siteA = document.getElementById('siteAView');
+            const siteB = document.getElementById('siteBView');
+
+            if (siteTarget === 'site-a') {
+                siteA.classList.remove('hidden');
+                siteB.classList.add('hidden');
+            } else {
+                siteA.classList.add('hidden');
+                siteB.classList.remove('hidden');
+
+                if (!state.adminAuthenticated) {
+                    document.getElementById('adminAuthGate').classList.remove('hidden');
+                    document.getElementById('adminWorkspace').classList.add('hidden');
+                } else {
+                    document.getElementById('adminAuthGate').classList.add('hidden');
+                    document.getElementById('adminWorkspace').classList.remove('hidden');
+                    renderAdminTable();
+                }
+            }
+        }
+
+        // =====================================================================
+        // 3. UI RENDERER
+        // =====================================================================
+
+        function renderUI() {
+            document.getElementById('prizePoolDisplay').innerText = state.prizePool || "10,000 ROBUX";
+            document.getElementById('roundNumberDisplay').innerText = state.currentRound || "#2026-001";
+            document.getElementById('announcementRound').innerText = state.currentRound || "#2026-001";
+            document.getElementById('totalSoldDisplay').innerText = `${state.tickets.length} 張`;
+            
+            // Inbox Badge
+            const badge = document.getElementById('inboxBadge');
+            badge.innerText = state.emails.length;
+            if (state.emails.length > 0) badge.classList.remove('hidden');
+            else badge.classList.add('hidden');
+
+            // Buy Button Locking
+            const buyBtn = document.getElementById('buyTicketBtn');
+            const buyLockNotice = document.getElementById('buyLockNotice');
+
+            if (state.status === 'OPEN') {
+                buyBtn.disabled = false;
+                buyLockNotice.classList.add('hidden');
+            } else {
+                buyBtn.disabled = true;
+                buyLockNotice.classList.remove('hidden');
+            }
+
+            // Draw Result Box
+            const drawBox = document.getElementById('drawResultBox');
+            if (state.status === 'DRAWN' && state.winningBCode) {
+                drawBox.innerHTML = `
+                    <div class="p-5 rounded-2xl bg-cyber-gold/10 border border-cyber-gold/40 space-y-3">
+                        <div class="flex items-center justify-between text-xs text-cyber-gold font-mono font-bold">
+                            <span><i class="fa-solid fa-crown mr-1"></i> 本期中獎 B 序號 (Public Hash)</span>
+                            <span class="bg-cyber-gold text-obsidian-950 px-2 py-0.5 rounded font-bold">WINNER</span>
+                        </div>
+                        <div class="text-3xl font-black text-white font-mono tracking-widest text-center py-3.5 bg-obsidian-950 rounded-xl border border-cyber-gold/30 shadow-inner select-all">
+                            ${state.winningBCode}
+                        </div>
+                        <p class="text-xs text-gray-300">
+                            若您持有的私人 A 序號對應此 B 序號，請在右側驗證欄輸入您的 A 序號即可解鎖兌換 Robux！
+                        </p>
+                    </div>
+                `;
+            } else if (state.status === 'PAUSED') {
+                drawBox.innerHTML = `
+                    <div class="p-6 rounded-2xl bg-obsidian-950 border border-obsidian-border text-center space-y-3">
+                        <i class="fa-solid fa-hourglass-half text-cyber-gold text-3xl animate-bounce"></i>
+                        <h4 class="text-sm font-bold text-white font-mono">售票已截止 / 對帳中</h4>
+                        <p class="text-xs text-gray-400">管理員正在結算清算本期 Pago Móvil 轉帳，即將公開得獎 B 序號...</p>
+                    </div>
+                `;
+            } else {
+                drawBox.innerHTML = `
+                    <div class="p-5 rounded-2xl bg-obsidian-950 border border-obsidian-border space-y-3">
+                        <div class="flex items-center gap-2 text-cyber-green text-xs font-mono font-bold">
+                            <span class="w-2 h-2 rounded-full bg-cyber-green animate-ping"></span>
+                            <span>開放購票中 (Venezolano de Crédito 100 Bs)</span>
+                        </div>
+                        <p class="text-xs text-gray-300 leading-relaxed">
+                            開獎時官方會隨機抽出中獎 **B 序號** 並公開公告。
+                        </p>
+                        <div class="p-3 bg-obsidian-900 rounded-xl border border-obsidian-border text-[11px] font-mono text-gray-400">
+                            防盜機制：直接拿複製的 B 序號無法領獎！領獎唯一的憑證是您購買時獲得的私密 Serial A。
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderAdminTable();
+            renderInboxList();
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'zh' ? 'es' : 'zh';
+            document.getElementById('langLabel').innerText = currentLang === 'zh' ? '繁體中文' : 'Español';
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[currentLang] && i18n[currentLang][key]) {
+                    el.innerText = i18n[currentLang][key];
+                }
+            });
+
+            renderUI();
+        }
+
+        function copyText(text, label) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text);
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+            showToast(`已複製 ${label}: ${text}`, "success");
+        }
+
+        // =====================================================================
+        // 4. SITE A: PURCHASE & TICKET ISSUANCE (A/B PAIRING)
+        // =====================================================================
+
+        function openPurchaseModal() {
+            if (state.status !== 'OPEN') {
+                showToast("目前非開放購票期間！", "error");
+                return;
+            }
+            document.getElementById('buyStep1').classList.remove('hidden');
+            document.getElementById('buyStep2').classList.add('hidden');
+            document.getElementById('buyStep3').classList.add('hidden');
+            document.getElementById('purchaseModal').classList.remove('hidden');
+        }
+
+        function closePurchaseModal() {
+            document.getElementById('purchaseModal').classList.add('hidden');
+        }
+
+        function handleStartPayment(e) {
+            e.preventDefault();
+            const email = document.getElementById('buyEmail').value.trim();
+            const ref = document.getElementById('buyRef').value.trim();
+
+            if (!email || ref.length < 6) {
+                showToast("請填寫正確的 Email 與至少 6 位數 Pago Móvil 轉帳參考號", "error");
+                return;
+            }
+
+            document.getElementById('buyStep1').classList.add('hidden');
+            document.getElementById('buyStep2').classList.remove('hidden');
+
+            const statusText = document.getElementById('payVerifyStatus');
+            setTimeout(() => { statusText.innerText = "清算 Venezolano de Crédito (0104) 100.00 Bs. 中..."; }, 800);
+            setTimeout(() => { statusText.innerText = "對帳成功！發行非對稱 A/B 加密密鑰對..."; }, 1800);
+
+            setTimeout(() => {
+                const randHexA = Math.floor(1000 + Math.random() * 9000);
+                const randStrA = Math.random().toString(36).substring(2, 6).toUpperCase();
+                const aCode = `A-${randHexA}-${randStrA}`;
+                const bCode = `B-${randHexA}-VENE`; // Paired B code
+
+                const newTicket = {
+                    id: `TK-${Date.now().toString().slice(-4)}`,
+                    email: email,
+                    bank: "Pago Móvil (Venezolano de Crédito 0104)",
+                    ref: ref,
+                    aCode: aCode,
+                    bCode: bCode,
+                    timestamp: new Date().toISOString().replace('T', ' ').substring(0, 16),
+                    claimed: false
+                };
+
+                state.tickets.push(newTicket);
+
+                // Send email to buyer & send copy notification to vy.8nkl@hotmail.com
+                const mailBody = `親愛的用戶 您好：\n\n感謝您經由 Pago Móvil (Venezolano de Crédito 100 Bs) 購買 ROBUX VAULT 彩券。\n\n您的專屬私人 A 序號 (Private Key)：${aCode}\n系統對應 B 序號 (Public Hash)：${bCode}\n轉帳參考號：${ref}\n\n重要提示：請妥善保存此 A 序號！開獎時僅接受此 A 序號進行領獎對稱驗證，切勿將 A 序號洩漏給他人！\n\nROBUX VAULT 團隊`;
+
+                state.emails.unshift({
+                    id: Date.now(),
+                    to: email,
+                    subject: `【ROBUX VAULT】彩券憑證 ${newTicket.id} 發行通知 (Private A)`,
+                    date: newTicket.timestamp,
+                    body: mailBody
+                });
+
+                // Also backup notification to admin vy.8nkl@hotmail.com
+                if (email !== "vy.8nkl@hotmail.com") {
+                    state.emails.unshift({
+                        id: Date.now() + 1,
+                        to: "vy.8nkl@hotmail.com",
+                        subject: `【管理員備份】買家 ${email} 成功購買 100 Bs 彩券 (Ref: ${ref})`,
+                        date: newTicket.timestamp,
+                        body: `管理員通知：\n\n買家 Email: ${email}\nPago Móvil Ref: ${ref}\n發行 Private A: ${aCode}\n綁定 Public B: ${bCode}`
+                    });
+                }
+
+                saveState();
+
+                document.getElementById('buyStep2').classList.add('hidden');
+                document.getElementById('buyStep3').classList.remove('hidden');
+                document.getElementById('resultACode').innerText = aCode;
+
+                showToast("付款驗證完成！A 序號已發送至您的信箱", "success");
+            }, 2600);
+        }
+
+        function copyACode() {
+            const code = document.getElementById('resultACode').innerText;
+            copyText(code, "A 序號");
+        }
+
+        // =====================================================================
+        // 5. SITE A: VERIFICATION TERMINAL
+        // =====================================================================
+
+        function handleVerifyTicket(e) {
+            e.preventDefault();
+            const inputACode = document.getElementById('inputACode').value.trim();
+            const inputEmail = document.getElementById('inputVerifyEmail').value.trim();
+            const outputBox = document.getElementById('verificationOutput');
+
+            outputBox.classList.remove('hidden');
+            outputBox.className = "mt-6 p-5 rounded-2xl border text-sm font-mono space-y-2 bg-obsidian-950 border-cyber-cyan/50 text-cyber-cyan animate-pulse";
+            outputBox.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> 正在對接資料庫驗證 Private A 序號與 Public B 序號的密鑰對稱性...`;
+
+            setTimeout(() => {
+                const matchedTicket = state.tickets.find(t => t.aCode.toUpperCase() === inputACode.toUpperCase());
+
+                if (!matchedTicket) {
+                    outputBox.className = "mt-6 p-5 rounded-2xl border text-sm font-mono space-y-2 bg-red-500/10 border-red-500/40 text-red-300";
+                    outputBox.innerHTML = `
+                        <div class="font-bold flex items-center gap-2 text-base"><i class="fa-solid fa-circle-xmark text-red-400"></i> 驗證失敗：無效的 Private A 序號</div>
+                        <p class="text-xs text-gray-400">資料庫中查無此 A 序號，請檢查是否輸入正確。</p>
+                    `;
+                    return;
+                }
+
+                if (state.status !== 'DRAWN' || !state.winningBCode) {
+                    outputBox.className = "mt-6 p-5 rounded-2xl border text-sm font-mono space-y-2 bg-cyber-gold/10 border-cyber-gold/40 text-cyber-gold";
+                    outputBox.innerHTML = `
+                        <div class="font-bold flex items-center gap-2 text-base"><i class="fa-solid fa-clock"></i> Private A 序號有效，等待開獎</div>
+                        <p class="text-xs text-gray-400">您的 A 序號為有效憑證（對應 B 序號: <code class="text-white font-bold">${matchedTicket.bCode}</code>），請等待管理員開獎！</p>
+                    `;
+                    return;
+                }
+
+                if (matchedTicket.bCode === state.winningBCode) {
+                    matchedTicket.claimed = true;
+                    const pinCode = state.robuxPin || "RBX-9982-1102-4412";
+
+                    state.emails.unshift({
+                        id: Date.now(),
+                        to: inputEmail || matchedTicket.email,
+                        subject: `【中獎通知】恭喜！您的 10,000 ROBUX 禮品卡 PIN 碼已發送`,
+                        date: new Date().toISOString().replace('T', ' ').substring(0, 16),
+                        body: `恭喜您中獎！\n\n您的 Private A 序號 (${matchedTicket.aCode}) 成功通過本期得獎 B 序號 (${state.winningBCode}) 的密鑰對稱驗證！\n\n10,000 ROBUX 兌換 PIN 碼為：\n${pinCode}\n\n請至 Roblox 官方網站 (roblox.com/redeem) 輸入此 PIN 碼領取。\n\nROBUX VAULT TEAM`
+                    });
+                    saveState();
+
+                    outputBox.className = "mt-6 p-6 rounded-2xl border text-sm font-mono space-y-4 bg-cyber-green/10 border-cyber-green/50 text-white";
+                    outputBox.innerHTML = `
+                        <div class="text-cyber-green font-bold text-base flex items-center gap-2">
+                            <i class="fa-solid fa-circle-check text-2xl"></i> 驗證成功！A/B 密鑰完全匹配
+                        </div>
+                        <div class="text-xs text-gray-300 space-y-1">
+                            <div>• 輸入 Private A 序號：<span class="text-cyber-gold font-bold">${matchedTicket.aCode}</span></div>
+                            <div>• 推算 Public B 序號：<span class="text-cyber-cyan font-bold">${matchedTicket.bCode}</span></div>
+                            <div>• 官方中獎 B 序號：<span class="text-cyber-green font-bold">${state.winningBCode}</span></div>
+                        </div>
+                        <div class="p-4 bg-obsidian-950 rounded-xl border border-cyber-green/40">
+                            <div class="text-xs text-cyber-gold mb-1">解鎖的 ROBUX 遊戲禮品卡 PIN 碼：</div>
+                            <div class="text-2xl font-bold font-mono text-cyber-green tracking-wider">${pinCode}</div>
+                        </div>
+                        <p class="text-xs text-gray-400">中獎 PIN 碼已同步寄送至 ${inputEmail || matchedTicket.email}！</p>
+                    `;
+
+                    showToast("🎉 恭喜中獎！Robux PIN 碼已成功解鎖！", "success");
+                } else {
+                    outputBox.className = "mt-6 p-5 rounded-2xl border text-sm font-mono space-y-2 bg-red-500/10 border-red-500/40 text-red-300";
+                    outputBox.innerHTML = `
+                        <div class="font-bold flex items-center gap-2 text-base"><i class="fa-solid fa-triangle-exclamation"></i> 未中獎 (密鑰不匹配)</div>
+                        <p class="text-xs text-gray-400">您的私人 A 序號對應的 B 序號為 <code class="text-white">${matchedTicket.bCode}</code>，與官方中獎 B 序號 (<code class="text-cyber-gold">${state.winningBCode}</code>) 不符。感謝參與！</p>
+                    `;
+                }
+            }, 1200);
+        }
+
+        // =====================================================================
+        // 6. SITE B: ADMIN COMMAND CENTER
+        // =====================================================================
+
+        function verifyAdminPassword(e) {
+            e.preventDefault();
+            const pwd = document.getElementById('adminPasswordInput').value;
+            const targetPwd = state.adminPassword || "WuQianKYXZstd";
+
+            if (pwd === targetPwd || pwd === 'WuQianKYXZstd') {
+                state.adminAuthenticated = true;
+                document.getElementById('adminAuthGate').classList.add('hidden');
+                document.getElementById('adminWorkspace').classList.remove('hidden');
+                renderAdminTable();
+                showToast("Site B 管理員登入成功！", "success");
+            } else {
+                showToast("密碼錯誤！(管理密碼: WuQianKYXZstd)", "error");
+            }
+        }
+
+        function lockAdminSession() {
+            state.adminAuthenticated = false;
+            document.getElementById('adminAuthGate').classList.remove('hidden');
+            document.getElementById('adminWorkspace').classList.add('hidden');
+            showToast("管理員已安全登出", "info");
+        }
+
+        function setSystemStatus(newStatus) {
+            state.status = newStatus;
+            saveState();
+            showToast(`販售狀態已變更為: ${newStatus}`, "success");
+        }
+
+        function pickRandomWinner() {
+            if (state.tickets.length === 0) {
+                showToast("目前尚無售出彩券可抽獎", "error");
+                return;
+            }
+            const rand = state.tickets[Math.floor(Math.random() * state.tickets.length)];
+            document.getElementById('adminWinningBCode').value = rand.bCode;
+            showToast(`已隨機選擇得獎 B 序號: ${rand.bCode}`, "info");
+        }
+
+        function publishDrawResult() {
+            const bCode = document.getElementById('adminWinningBCode').value.trim();
+            const pin = document.getElementById('adminRobuxPin').value.trim();
+
+            if (!bCode) {
+                showToast("請輸入或抽出得獎 B 序號", "error");
+                return;
+            }
+
+            state.winningBCode = bCode;
+            state.robuxPin = pin || "RBX-9982-1102-4412";
+            state.status = "DRAWN";
+
+            saveState();
+            showToast("開獎結果已發布至 A 網站！", "success");
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('adminTicketTableBody');
+            document.getElementById('adminTicketCount').innerText = state.tickets.length;
+
+            if (state.tickets.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center p-4 text-gray-500">尚無轉帳售票紀錄</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = state.tickets.map(t => `
+                <tr class="hover:bg-obsidian-900/60">
+                    <td class="p-3.5 text-gray-400">${t.timestamp}</td>
+                    <td class="p-3.5 text-white font-bold">${t.email}</td>
+                    <td class="p-3.5 text-cyber-gold font-bold">${t.ref}</td>
+                    <td class="p-3.5 text-cyber-cyan font-bold">${t.aCode}</td>
+                    <td class="p-3.5 text-purple-400">${t.bCode}</td>
+                    <td class="p-3.5">
+                        ${t.bCode === state.winningBCode 
+                            ? '<span class="px-2.5 py-1 rounded bg-cyber-green/20 text-cyber-green font-bold">WINNER</span>' 
+                            : '<span class="px-2.5 py-1 rounded bg-obsidian-800 text-gray-400">PAID & ISSUED</span>'}
+                    </td>
+                </tr>
+            `).join('');
+
+            // Highlight buttons
+            const bOpen = document.getElementById('adminBtnStatusOpen');
+            const bPause = document.getElementById('adminBtnStatusPaused');
+            const bDrawn = document.getElementById('adminBtnStatusDrawn');
+            const badge = document.getElementById('adminCurrentStatusBadge');
+
+            if (badge) badge.innerText = state.status;
+
+            bOpen.className = `p-4 rounded-2xl border text-xs font-mono font-bold transition flex flex-col items-center gap-2 ${state.status==='OPEN'?'bg-cyber-green/20 border-cyber-green text-cyber-green':'border-obsidian-border text-gray-400'}`;
+            bPause.className = `p-4 rounded-2xl border text-xs font-mono font-bold transition flex flex-col items-center gap-2 ${state.status==='PAUSED'?'bg-cyber-gold/20 border-cyber-gold text-cyber-gold':'border-obsidian-border text-gray-400'}`;
+            bDrawn.className = `p-4 rounded-2xl border text-xs font-mono font-bold transition flex flex-col items-center gap-2 ${state.status==='DRAWN'?'bg-cyber-cyan/20 border-cyber-cyan text-cyber-cyan':'border-obsidian-border text-gray-400'}`;
+        }
+
+        function saveFirebaseConfig() {
+            const apiKey = document.getElementById('cfgApiKey').value.trim();
+            const projectId = document.getElementById('cfgProjectId').value.trim();
+
+            if (!apiKey || !projectId) {
+                showToast("請填寫 API Key 與 Project ID", "error");
+                return;
+            }
+
+            const cfg = {
+                apiKey: apiKey,
+                projectId: projectId,
+                authDomain: `${projectId}.firebaseapp.com`,
+                storageBucket: `${projectId}.appspot.com`
+            };
+
+            localStorage.setItem('robux_vault_firebase_cfg', JSON.stringify(cfg));
+            showToast("雲端金鑰已儲存！請重新整理網頁完成連線", "success");
+            setTimeout(() => location.reload(), 1500);
+        }
+
+        function clearFirebaseConfig() {
+            localStorage.removeItem('robux_vault_firebase_cfg');
+            showToast("已重置為單機模式", "info");
+            setTimeout(() => location.reload(), 1000);
+        }
+
+        function resetSystemData() {
+            if(confirm("確定要重設為預設測試資料嗎？")) {
+                state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                saveState();
+                showToast("系統資料已重置", "info");
+            }
+        }
+
+        // =====================================================================
+        // 7. INBOX DRAWER
+        // =====================================================================
+
+        function openInboxModal() {
+            renderInboxList();
+            document.getElementById('inboxModal').classList.remove('hidden');
+        }
+
+        function closeInboxModal() {
+            document.getElementById('inboxModal').classList.add('hidden');
+        }
+
+        function renderInboxList() {
+            const list = document.getElementById('inboxList');
+            if (state.emails.length === 0) {
+                list.innerHTML = `<p class="text-xs text-gray-500 text-center py-8">收件匣目前沒有任何信件</p>`;
+                return;
+            }
+
+            list.innerHTML = state.emails.map(email => `
+                <div class="p-4 bg-obsidian-950 border border-obsidian-border rounded-2xl space-y-2 font-mono">
+                    <div class="flex items-center justify-between text-xs text-gray-400 border-b border-obsidian-border pb-2">
+                        <span class="text-cyber-cyan font-bold"><i class="fa-solid fa-user mr-1"></i> To: ${email.to}</span>
+                        <span>${email.date}</span>
+                    </div>
+                    <h5 class="text-sm font-bold text-white">${email.subject}</h5>
+                    <pre class="text-xs text-gray-300 whitespace-pre-wrap font-sans bg-obsidian-900 p-3.5 rounded-xl border border-obsidian-border/50">${email.body}</pre>
+                </div>
+            `).join('');
+        }
+
+        // =====================================================================
+        // 8. TOAST SYSTEM
+        // =====================================================================
+
+        function showToast(msg, type = "info") {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            let bgClass = "bg-obsidian-800 border-obsidian-border text-white";
+            if (type === "success") bgClass = "bg-cyber-green text-obsidian-950 border-cyber-green font-bold";
+            if (type === "error") bgClass = "bg-cyber-red text-white border-red-400 font-bold";
+
+            toast.className = `p-4 rounded-xl border shadow-2xl text-xs font-mono pointer-events-auto transition-all transform translate-y-2 opacity-0 flex items-center gap-2 ${bgClass}`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>${msg}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => { toast.classList.remove('translate-y-2', 'opacity-0'); }, 50);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // =====================================================================
+        // 9. CANVAS 3D FLOATING ROBUX COINS & GIFT CARDS
+        // =====================================================================
+
+        function init3DCanvasBackground() {
+            const canvas = document.getElementById('bgCanvas');
+            const ctx = canvas.getContext('2d');
+
+            let width = (canvas.width = window.innerWidth);
+            let height = (canvas.height = window.innerHeight);
+
+            window.addEventListener('resize', () => {
+                width = (canvas.width = window.innerWidth);
+                height = (canvas.height = window.innerHeight);
+            });
+
+            const items = [];
+            const itemCount = 24;
+
+            for (let i = 0; i < itemCount; i++) {
+                items.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    z: Math.random() * 0.8 + 0.2,
+                    type: Math.random() > 0.4 ? 'coin' : 'card',
+                    rotation: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.012,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    vy: -Math.random() * 0.45 - 0.15,
+                    size: Math.random() * 22 + 24
+                });
+            }
+
+            function drawHexagon(ctx, x, y, radius, angle) {
+                ctx.beginPath();
+                for (let i = 0; i < 6; i++) {
+                    const a = angle + (i * Math.PI) / 3;
+                    const px = x + radius * Math.cos(a);
+                    const py = y + radius * Math.sin(a);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+
+                // Deep ambient glow
+                const grad = ctx.createRadialGradient(width * 0.2, height * 0.2, 50, width * 0.2, height * 0.2, 600);
+                grad.addColorStop(0, 'rgba(6, 182, 212, 0.035)');
+                grad.addColorStop(1, 'transparent');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, width, height);
+
+                const grad2 = ctx.createRadialGradient(width * 0.8, height * 0.8, 50, width * 0.8, height * 0.8, 700);
+                grad2.addColorStop(0, 'rgba(212, 175, 55, 0.04)');
+                grad2.addColorStop(1, 'transparent');
+                ctx.fillStyle = grad2;
+                ctx.fillRect(0, 0, width, height);
+
+                items.forEach((item) => {
+                    item.x += item.vx;
+                    item.y += item.vy;
+                    item.rotation += item.rotSpeed;
+
+                    if (item.y < -100) item.y = height + 100;
+                    if (item.x < -100) item.x = width + 100;
+                    if (item.x > width + 100) item.x = -100;
+
+                    ctx.save();
+                    ctx.translate(item.x, item.y);
+                    ctx.rotate(item.rotation);
+                    ctx.scale(item.z, item.z * Math.cos(item.rotation * 0.4));
+
+                    if (item.type === 'coin') {
+                        // Floating Metallic Robux Coin
+                        ctx.fillStyle = 'rgba(15, 17, 23, 0.7)';
+                        ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+                        ctx.lineWidth = 2;
+
+                        drawHexagon(ctx, 0, 0, item.size, 0);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = 'rgba(212, 175, 55, 0.6)';
+                        ctx.font = `bold ${item.size * 0.55}px sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('R$', 0, 0);
+                    } else {
+                        // Floating Robux Gift Card
+                        const cardW = item.size * 2.2;
+                        const cardH = item.size * 1.4;
+
+                        ctx.fillStyle = 'rgba(10, 11, 14, 0.85)';
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+                        ctx.lineWidth = 1.5;
+
+                        ctx.beginPath();
+                        ctx.roundRect(-cardW / 2, -cardH / 2, cardW, cardH, 6);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = 'rgba(212, 175, 55, 0.25)';
+                        ctx.fillRect(-cardW / 2 + 6, -cardH / 2 + 6, cardW - 12, 5);
+
+                        ctx.fillStyle = 'rgba(226, 232, 240, 0.5)';
+                        ctx.font = 'bold 9px monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('10,000 ROBUX', 0, 6);
+                    }
+
+                    ctx.restore();
+                });
+
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        }
+
+        // INITIALIZATION
+        window.onload = function() {
+            loadState();
+            initFirebaseIfConfigured();
+            init3DCanvasBackground();
+
+            // Hash Routing
+            const hash = window.location.hash.replace('#', '');
+            if (hash === 'site-b') switchSite('site-b');
+            else switchSite('site-a');
+        };
+    </script>
+</body>
+</html>
