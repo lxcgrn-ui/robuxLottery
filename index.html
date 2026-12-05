@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ROBUX DROP | Registro y Guía de Canje</title>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>
+    const EMAILJS_CONFIG = {
+      enabled: false, // 填好下方 ID 後改為 true 即可啟用自動 HTML 卡片信
+      publicKey: "YOUR_PUBLIC_KEY",
+      serviceId: "service_4axx3fg",
+      templateId: "YOUR_TEMPLATE_ID"
+    };
+    if (EMAILJS_CONFIG.enabled && window.emailjs) {
+      emailjs.init({ publicKey: EMAILJS_CONFIG.publicKey });
+    }
+  </script>
   <style>
     :root {
       --bg-pure: #040406;
@@ -89,14 +101,8 @@
     }
 
     @keyframes cardEnter {
-      0% {
-        opacity: 0;
-        transform: translateY(20px) scale(0.98);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      0% { opacity: 0; transform: translateY(20px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     @keyframes panelFade {
@@ -264,10 +270,7 @@
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
     }
 
-    .tab-panel {
-      display: none;
-    }
-
+    .tab-panel { display: none; }
     .tab-panel.active {
       display: block;
       animation: panelFade 0.32s ease both;
@@ -301,9 +304,7 @@
       margin-bottom: 24px;
     }
 
-    .form-group {
-      margin-bottom: 16px;
-    }
+    .form-group { margin-bottom: 16px; }
 
     label {
       display: block;
@@ -328,9 +329,7 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.2s ease;
     }
 
-    input::placeholder {
-      color: var(--text-muted);
-    }
+    input::placeholder { color: var(--text-muted); }
 
     input:focus {
       border-color: rgba(255, 255, 255, 0.38);
@@ -461,9 +460,7 @@
       transition: background 0.2s ease;
     }
 
-    .copy-code-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
-    }
+    .copy-code-btn:hover { background: rgba(255, 255, 255, 0.22); }
 
     .keep-safe-note {
       margin-top: 10px;
@@ -502,9 +499,14 @@
       transition: background 0.2s ease, border-color 0.2s ease;
     }
 
-    .txt-btn:hover {
+    .txt-btn:hover:not(:disabled) {
       background: rgba(255, 255, 255, 0.15);
       border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .txt-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .steps-list {
@@ -646,7 +648,6 @@
           </button>
         </div>
 
-        <!-- Panel 1: Individual Registration (1 person = 1 email + verification code) -->
         <div class="tab-panel active" id="panel-register">
           <div class="eyebrow" id="eyebrow">REGISTRO INDIVIDUAL · 1 POR CORREO</div>
           <h1 id="title">Ingresa tus datos para participar</h1>
@@ -659,37 +660,17 @@
 
             <div class="form-group">
               <label for="name-input" id="name-label">Tu nombre o apodo *</label>
-              <input
-                type="text"
-                id="name-input"
-                name="participant_name"
-                placeholder="Ej. Carlos Pérez"
-                autocomplete="name"
-                required
-              />
+              <input type="text" id="name-input" name="participant_name" placeholder="Ej. Carlos Pérez" autocomplete="name" required />
             </div>
 
             <div class="form-group">
               <label for="email-input" id="email-label">Correo electrónico (para recibir el código) *</label>
-              <input
-                type="email"
-                id="email-input"
-                name="email"
-                placeholder="correo@ejemplo.com"
-                autocomplete="email"
-                required
-              />
+              <input type="email" id="email-input" name="email" placeholder="correo@ejemplo.com" autocomplete="email" required />
             </div>
 
             <div class="form-group">
               <label for="roblox-input" id="roblox-label">Usuario de Roblox (opcional)</label>
-              <input
-                type="text"
-                id="roblox-input"
-                name="roblox_username"
-                placeholder="Tu nombre de usuario en Roblox"
-                autocomplete="off"
-              />
+              <input type="text" id="roblox-input" name="roblox_username" placeholder="Tu nombre de usuario en Roblox" autocomplete="off" />
             </div>
 
             <button type="submit" class="submit-btn" id="submit-btn">
@@ -699,13 +680,12 @@
             <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
 
             <div class="txt-bar">
-              <span class="txt-count" id="txt-count">Registros guardados en este dispositivo: 0</span>
-              <button type="button" class="txt-btn" id="download-txt-btn">Descargar .txt</button>
+              <span class="txt-count" id="txt-count">Aún no hay clave generada en este envío</span>
+              <button type="button" class="txt-btn" id="download-txt-btn" disabled>Descargar mi clave (.txt)</button>
             </div>
           </form>
         </div>
 
-        <!-- Panel 2: Official Step-by-Step Redeem Guide -->
         <div class="tab-panel" id="panel-guide">
           <div class="eyebrow" id="guide-eyebrow">GUÍA OFICIAL PASO A PASO</div>
           <h2 id="guide-title">Cómo canjear tu código Robux</h2>
@@ -752,13 +732,7 @@
             <strong>Aviso de seguridad:</strong> Nunca compartas tu contraseña de Roblox con nadie. El canje siempre se realiza directamente en <strong>roblox.com/redeem</strong>.
           </div>
 
-          <a
-            href="https://www.roblox.com/redeem"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="official-link-btn"
-            id="official-btn"
-          >
+          <a href="https://www.roblox.com/redeem" target="_blank" rel="noopener noreferrer" class="official-link-btn" id="official-btn">
             Ir a roblox.com/redeem ↗
           </a>
         </div>
@@ -777,7 +751,6 @@
 
   <script>
     const TARGET_ENDPOINT = "https://formsubmit.co/ajax/92bf3f1736cb31127574576c14f270ba";
-    const STORAGE_KEY = "robux_raffle_entries_v1";
 
     const i18n = {
       es: {
@@ -803,9 +776,10 @@
         copyBtn: "Copiar código",
         copiedBtn: "¡Copiado!",
         errNetwork: "No se pudo enviar. Inténtalo de nuevo en unos momentos.",
-        txtCount: (n) => `Registros guardados en este dispositivo: ${n}`,
-        txtDownload: "Descargar .txt",
-        txtEmpty: "Aún no hay registros guardados para descargar.",
+        txtReady: (code) => `Tu clave lista para respaldar: ${code}`,
+        txtEmpty: "Aún no hay clave generada en este envío",
+        txtDownload: "Descargar mi clave (.txt)",
+        txtNoKeyAlert: "Primero envía tu registro para generar tu clave de verificación.",
         guideEyebrow: "GUÍA OFICIAL PASO A PASO",
         guideTitle: "Cómo canjear tu código Robux",
         guideSubtitle: "Cuando recibas el código ganador en tu correo, sigue estos 4 pasos en la página oficial de Roblox. Toma menos de 1 minuto.",
@@ -845,9 +819,10 @@
         copyBtn: "複製序號",
         copiedBtn: "已複製！",
         errNetwork: "傳送失敗，請稍後再試或檢查網路連線。",
-        txtCount: (n) => `本機文字檔已累積紀錄：${n} 筆`,
-        txtDownload: "下載 .txt 文字檔",
-        txtEmpty: "目前還沒有可下載的登記紀錄。",
+        txtReady: (code) => `可備份你的驗證金鑰：${code}`,
+        txtEmpty: "尚未產生你的驗證金鑰",
+        txtDownload: "下載我的金鑰 (.txt)",
+        txtNoKeyAlert: "請先送出登記表單，產生你的驗證金鑰後再下載備份。",
         guideEyebrow: "OFFICIAL REDEEM GUIDE",
         guideTitle: "如何兌換你的 Robux 序號",
         guideSubtitle: "收到中獎信件裡的序號後，只要照著下面 4 個步驟到 Roblox 官方兌換頁面操作即可，1 分鐘內完成。",
@@ -867,6 +842,8 @@
     };
 
     let currentLang = "es";
+    let myLatestBackup = null; // 只保存當前送出的這一位使用者自己的驗證金鑰備份
+
     const els = {
       badge: document.getElementById("badge-text"),
       tabRegisterText: document.getElementById("tab-register-text"),
@@ -912,51 +889,46 @@
         .replace(/"/g, "&quot;");
     }
 
-    function getSavedEntries() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch {
-        return [];
+    function updateBackupBar() {
+      const t = i18n[currentLang];
+      els.txtDownloadBtn.textContent = t.txtDownload;
+      if (myLatestBackup && myLatestBackup.id) {
+        els.txtCount.textContent = t.txtReady(myLatestBackup.id);
+        els.downloadTxtBtn.disabled = false;
+      } else {
+        els.txtCount.textContent = t.txtEmpty;
+        els.downloadTxtBtn.disabled = true;
       }
     }
 
-    function saveEntryLocally(entry) {
-      const list = getSavedEntries();
-      list.push(entry);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-      } catch {}
-      updateTxtCounter();
-    }
-
-    function updateTxtCounter() {
-      const list = getSavedEntries();
-      els.txtCount.textContent = i18n[currentLang].txtCount(list.length);
-    }
-
-    function downloadTxtFile() {
-      const list = getSavedEntries();
-      if (!list.length) {
-        showErrorFeedback(i18n[currentLang].txtEmpty);
+    function downloadMyKeyTxt() {
+      if (!myLatestBackup || !myLatestBackup.id) {
+        showErrorFeedback(i18n[currentLang].txtNoKeyAlert);
         return;
       }
-      const lines = list.map((item, idx) =>
-        `#${String(idx + 1).padStart(3, "0")} | Code: ${item.id} | Nombre: ${item.name} | Email: ${item.email} | Roblox: ${item.roblox} | Fecha: ${item.time}`
-      );
-      const header = "=== ROBUX DROP · REGISTRO INDIVIDUAL ===\n\n";
-      const blob = new Blob([header + lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const content = [
+        "=== MI CLAVE DE VERIFICACIÓN · ROBUX DROP ===",
+        `Clave / Code : ${myLatestBackup.id}`,
+        `Nombre       : ${myLatestBackup.name}`,
+        `Email        : ${myLatestBackup.email}`,
+        `Roblox       : ${myLatestBackup.roblox}`,
+        `Fecha        : ${myLatestBackup.time}`,
+        "",
+        "Nota: Guarda bien esta clave y no la compartas; de lo contrario quedará anulada."
+      ].join("\n");
+
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `robux_registros_${new Date().toISOString().slice(0, 10)}.txt`;
+      a.download = `mi_clave_${myLatestBackup.id}.txt`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
 
-    els.downloadTxtBtn.addEventListener("click", downloadTxtFile);
+    els.downloadTxtBtn.addEventListener("click", downloadMyKeyTxt);
 
     function applyLang(lang) {
       currentLang = lang;
@@ -977,8 +949,7 @@
       if (!els.submitBtn.disabled) {
         els.btnText.textContent = t.btnSubmit;
       }
-      els.downloadTxtBtn.textContent = t.txtDownload;
-      updateTxtCounter();
+      updateBackupBar();
       els.guideEyebrow.textContent = t.guideEyebrow;
       els.guideTitle.textContent = t.guideTitle;
       els.guideSubtitle.textContent = t.guideSubtitle;
@@ -1077,6 +1048,20 @@
       return "VRF-" + part;
     }
 
+    async function sendHtmlCardEmail({ toEmail, userName, verifyCode }) {
+      if (!EMAILJS_CONFIG.enabled || !window.emailjs) return;
+      try {
+        await emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.templateId, {
+          to_email: toEmail,
+          user_name: userName,
+          verify_code: verifyCode,
+          robux_code: "Pendiente de verificación por WhatsApp"
+        });
+      } catch (err) {
+        console.warn("EmailJS send failed:", err);
+      }
+    }
+
     els.form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const t = i18n[currentLang];
@@ -1125,12 +1110,18 @@
 
         const data = await res.json().catch(() => ({}));
         if (res.ok && (data.success === "true" || data.success === true || Object.keys(data).length > 0)) {
-          saveEntryLocally({
+          myLatestBackup = {
             id: verifyCode,
             name: nameVal,
             email: emailVal,
             roblox: robloxVal || "-",
             time: nowIso
+          };
+          updateBackupBar();
+          await sendHtmlCardEmail({
+            toEmail: emailVal,
+            userName: nameVal,
+            verifyCode
           });
           showSuccessWithCode(t.successMsg, verifyCode);
           els.form.reset();
@@ -1145,9 +1136,8 @@
       }
     });
 
-    updateTxtCounter();
+    updateBackupBar();
 
-    // Enhanced floating Robux coins, gift cards & micro-particles canvas
     const canvas = document.getElementById("fx-canvas");
     const ctx = canvas.getContext("2d");
     let width = 0;
