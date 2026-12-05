@@ -17,6 +17,7 @@
       --accent-glow: rgba(255, 255, 255, 0.18);
       --success: #34d399;
       --error: #f87171;
+      --warn: #fbbf24;
     }
 
     * {
@@ -418,7 +419,7 @@
       margin-top: 12px;
       padding: 12px 14px;
       border-radius: 12px;
-      background: rgba(5, 6, 9, 0.72);
+      background: rgba(5, 6, 9, 0.75);
       border: 1px solid rgba(52, 211, 153, 0.35);
       display: flex;
       align-items: center;
@@ -462,6 +463,13 @@
 
     .copy-code-btn:hover {
       background: rgba(255, 255, 255, 0.22);
+    }
+
+    .keep-safe-note {
+      margin-top: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--warn);
     }
 
     .txt-bar {
@@ -791,6 +799,7 @@
         errInvalidEmail: "Por favor, ingresa un correo electrónico válido.",
         successMsg: "Tu información ya fue enviada al fundador. Por favor espera su respuesta. Mientras esperas, ¿qué tal si ves cómo canjear?",
         verifyLabel: "Código de verificación (envíalo por WhatsApp)",
+        keepSafeWarning: "Guárdalo bien y no lo compartas ni lo pierdas; de lo contrario quedará anulado.",
         copyBtn: "Copiar código",
         copiedBtn: "¡Copiado!",
         errNetwork: "No se pudo enviar. Inténtalo de nuevo en unos momentos.",
@@ -832,6 +841,7 @@
         errInvalidEmail: "請輸入有效的電子郵件格式（例如 name@example.com）。",
         successMsg: "您的資料已經傳送給創始人，請等待他的回覆。在等待中，要不看看如何兌換？",
         verifyLabel: "驗證序號（請傳到創始人 WS 核對）",
+        keepSafeWarning: "請妥善保管，切勿外洩或弄丟，否則視同作廢。",
         copyBtn: "複製序號",
         copiedBtn: "已複製！",
         errNetwork: "傳送失敗，請稍後再試或檢查網路連線。",
@@ -1028,6 +1038,7 @@
           </div>
           <button type="button" class="copy-code-btn" id="copy-verify-btn">${escapeHtml(t.copyBtn)}</button>
         </div>
+        <div class="keep-safe-note">${escapeHtml(t.keepSafeWarning)}</div>
       `;
 
       const copyBtn = document.getElementById("copy-verify-btn");
