@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ROBUX DROP | Registro de Sorteo</title>
+  <title>ROBUX DROP | Registro y Guía de Canje</title>
   <style>
     :root {
       --bg-pure: #040406;
@@ -98,6 +98,11 @@
       }
     }
 
+    @keyframes panelFade {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
     @keyframes sheenSweep {
       0% { transform: translateX(-140%) skewX(-22deg); }
       35%, 100% { transform: translateX(260%) skewX(-22deg); }
@@ -119,7 +124,7 @@
     }
 
     .top-bar {
-      max-width: 520px;
+      max-width: 540px;
       width: 100%;
       margin: 0 auto;
       display: flex;
@@ -184,15 +189,15 @@
     }
 
     .center-stage {
-      max-width: 520px;
+      max-width: 540px;
       width: 100%;
-      margin: 34px auto;
+      margin: 28px auto;
     }
 
     .glass-card {
       position: relative;
       border-radius: 28px;
-      padding: 36px 28px;
+      padding: 30px 28px 34px;
       background: linear-gradient(155deg, rgba(26, 28, 34, 0.78) 0%, rgba(10, 11, 14, 0.88) 100%);
       border: 1px solid var(--glass-border);
       box-shadow:
@@ -224,6 +229,50 @@
       animation: sheenSweep 7.5s ease-in-out infinite;
     }
 
+    /* Mode Tabs (Registro vs Guía de Canje) */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 16px;
+      background: rgba(6, 7, 10, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      margin-bottom: 26px;
+    }
+
+    .mode-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.22s ease;
+    }
+
+    .mode-tab.active {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.07) 100%);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: var(--text-primary);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: panelFade 0.32s ease both;
+    }
+
     .eyebrow {
       display: inline-block;
       font-size: 11px;
@@ -234,8 +283,8 @@
       margin-bottom: 10px;
     }
 
-    h1 {
-      font-size: clamp(26px, 5vw, 34px);
+    h1, h2 {
+      font-size: clamp(24px, 5vw, 32px);
       line-height: 1.18;
       font-weight: 700;
       letter-spacing: -0.02em;
@@ -246,14 +295,14 @@
     }
 
     .subtitle {
-      font-size: 14.5px;
+      font-size: 14px;
       line-height: 1.65;
       color: var(--text-secondary);
-      margin-bottom: 26px;
+      margin-bottom: 24px;
     }
 
     .form-group {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     label {
@@ -290,7 +339,8 @@
       transform: translateY(-1px);
     }
 
-    .submit-btn {
+    .submit-btn,
+    .official-link-btn {
       position: relative;
       overflow: hidden;
       width: 100%;
@@ -304,6 +354,7 @@
       font-weight: 700;
       letter-spacing: 0.03em;
       cursor: pointer;
+      text-decoration: none;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -315,7 +366,8 @@
       transition: transform 0.16s ease, filter 0.2s ease, opacity 0.2s ease;
     }
 
-    .submit-btn::after {
+    .submit-btn::after,
+    .official-link-btn::after {
       content: "";
       position: absolute;
       top: 0;
@@ -326,13 +378,10 @@
       animation: sheenSweep 4.2s ease-in-out infinite;
     }
 
-    .submit-btn:hover:not(:disabled) {
+    .submit-btn:hover:not(:disabled),
+    .official-link-btn:hover {
       transform: translateY(-2px);
       filter: brightness(1.05);
-    }
-
-    .submit-btn:active:not(:disabled) {
-      transform: translateY(0);
     }
 
     .submit-btn:disabled {
@@ -351,7 +400,7 @@
 
     .feedback.show {
       display: block;
-      animation: cardEnter 0.35s ease both;
+      animation: panelFade 0.35s ease both;
     }
 
     .feedback.success {
@@ -364,6 +413,82 @@
       background: rgba(248, 113, 113, 0.11);
       border: 1px solid rgba(248, 113, 113, 0.32);
       color: #fecaca;
+    }
+
+    /* Tutorial Steps Styling */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(8, 9, 13, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .step-item:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+      transform: translateX(2px);
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06));
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .step-content h3 {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .step-content p {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .code-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #e5e7eb;
+    }
+
+    .security-box {
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: rgba(52, 211, 153, 0.07);
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #a7f3d0;
+      margin-bottom: 18px;
     }
 
     .meta-note {
@@ -381,7 +506,7 @@
     }
 
     .footer {
-      max-width: 520px;
+      max-width: 540px;
       width: 100%;
       margin: 0 auto;
       text-align: center;
@@ -391,8 +516,12 @@
 
     @media (max-width: 480px) {
       .glass-card {
-        padding: 26px 20px;
+        padding: 24px 18px;
         border-radius: 22px;
+      }
+      .mode-tab {
+        font-size: 12.5px;
+        padding: 9px 8px;
       }
     }
   </style>
@@ -417,46 +546,129 @@
 
     <main class="center-stage">
       <section class="glass-card" id="glass-card">
-        <div class="eyebrow" id="eyebrow">ENTREGA DIRECTA POR CORREO</div>
-        <h1 id="title">Ingresa tu correo para participar</h1>
-        <p class="subtitle" id="subtitle">
-          Escribe tu correo electrónico para registrarte. Si resultas ganador, el código se enviará directamente a tu bandeja de entrada.
-        </p>
-
-        <form id="giveaway-form" action="https://formsubmit.co/ajax/wuqian1223v@outlook.com" method="POST" novalidate>
-          <input type="hidden" name="_subject" value="【ROBUX 抽獎】Nuevo registro de correo" />
-          <input type="hidden" name="_template" value="table" />
-          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
-
-          <div class="form-group">
-            <label for="email-input" id="email-label">Correo electrónico (para recibir el código) *</label>
-            <input
-              type="email"
-              id="email-input"
-              name="email"
-              placeholder="correo@ejemplo.com"
-              autocomplete="email"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="roblox-input" id="roblox-label">Usuario de Roblox (opcional)</label>
-            <input
-              type="text"
-              id="roblox-input"
-              name="roblox_username"
-              placeholder="Tu nombre de usuario en Roblox"
-              autocomplete="off"
-            />
-          </div>
-
-          <button type="submit" class="submit-btn" id="submit-btn">
-            <span id="btn-text">Enviar registro</span>
+        <!-- Navigation Tabs -->
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-tab active" data-tab="register" id="tab-register">
+            <span>1.</span> <span id="tab-register-text">Participar</span>
           </button>
+          <button type="button" class="mode-tab" data-tab="guide" id="tab-guide">
+            <span>2.</span> <span id="tab-guide-text">¿Cómo canjear?</span>
+          </button>
+        </div>
 
-          <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
-        </form>
+        <!-- Panel 1: Registration Form -->
+        <div class="tab-panel active" id="panel-register">
+          <div class="eyebrow" id="eyebrow">ENTREGA DIRECTA POR CORREO</div>
+          <h1 id="title">Ingresa tus datos para participar</h1>
+          <p class="subtitle" id="subtitle">
+            Escribe tu nombre y correo electrónico para registrarte. Si resultas ganador, el código se enviará directamente a tu bandeja de entrada.
+          </p>
+
+          <form id="giveaway-form" action="https://formsubmit.co/ajax/wuqian1223v@outlook.com" method="POST" novalidate>
+            <input type="hidden" name="_subject" value="【ROBUX 抽獎】Nuevo registro de participante" />
+            <input type="hidden" name="_template" value="table" />
+            <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+
+            <div class="form-group">
+              <label for="name-input" id="name-label">Tu nombre o apodo *</label>
+              <input
+                type="text"
+                id="name-input"
+                name="participant_name"
+                placeholder="Ej. Carlos Pérez"
+                autocomplete="name"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="email-input" id="email-label">Correo electrónico (para recibir el código) *</label>
+              <input
+                type="email"
+                id="email-input"
+                name="email"
+                placeholder="correo@ejemplo.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="roblox-input" id="roblox-label">Usuario de Roblox (opcional)</label>
+              <input
+                type="text"
+                id="roblox-input"
+                name="roblox_username"
+                placeholder="Tu nombre de usuario en Roblox"
+                autocomplete="off"
+              />
+            </div>
+
+            <button type="submit" class="submit-btn" id="submit-btn">
+              <span id="btn-text">Enviar registro</span>
+            </button>
+
+            <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+
+        <!-- Panel 2: Official Step-by-Step Redeem Guide -->
+        <div class="tab-panel" id="panel-guide">
+          <div class="eyebrow" id="guide-eyebrow">GUÍA OFICIAL PASO A PASO</div>
+          <h2 id="guide-title">Cómo canjear tu código Robux</h2>
+          <p class="subtitle" id="guide-subtitle">
+            Cuando recibas el código ganador en tu correo, sigue estos 4 pasos en la página oficial de Roblox. Toma menos de 1 minuto.
+          </p>
+
+          <div class="steps-list">
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div class="step-content">
+                <h3 id="step1-title">Abre tu correo y copia el código</h3>
+                <p id="step1-desc">Busca el mensaje con tu código PIN ganador (revisa también la carpeta de Spam o Correo no deseado) y cópialo completo.</p>
+              </div>
+            </div>
+
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div class="step-content">
+                <h3 id="step2-title">Entra a la página oficial de canje</h3>
+                <p id="step2-desc">Abre tu navegador (Chrome o Safari) y entra únicamente al sitio oficial:</p>
+                <span class="code-pill">https://www.roblox.com/redeem</span>
+              </div>
+            </div>
+
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div class="step-content">
+                <h3 id="step3-title">Inicia sesión en TU cuenta de Roblox</h3>
+                <p id="step3-desc">Asegúrate de haber iniciado sesión en tu propia cuenta donde quieres recibir los Robux.</p>
+              </div>
+            </div>
+
+            <div class="step-item">
+              <div class="step-num">4</div>
+              <div class="step-content">
+                <h3 id="step4-title">Pega el PIN y pulsa «Canjear / Redeem»</h3>
+                <p id="step4-desc">Pega el código en el cuadro «Código» y presiona el botón Canjear. El saldo se acreditará al instante.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="security-box" id="security-tip">
+            <strong>Aviso de seguridad:</strong> Nunca compartas tu contraseña de Roblox con nadie. El canje siempre se realiza directamente en <strong>roblox.com/redeem</strong>.
+          </div>
+
+          <a
+            href="https://www.roblox.com/redeem"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="official-link-btn"
+            id="official-btn"
+          >
+            Ir a roblox.com/redeem ↗
+          </a>
+        </div>
 
         <div class="meta-note">
           <span id="note-left">Tu registro se envía directamente al organizador</span>
@@ -476,35 +688,71 @@
     const i18n = {
       es: {
         badge: "SORTEO ROBUX",
+        tabRegister: "Participar",
+        tabGuide: "¿Cómo canjear?",
         eyebrow: "ENTREGA DIRECTA POR CORREO",
-        title: "Ingresa tu correo para participar",
-        subtitle: "Escribe tu correo electrónico para registrarte. Si resultas ganador, el código se enviará directamente a tu bandeja de entrada.",
+        title: "Ingresa tus datos para participar",
+        subtitle: "Escribe tu nombre y correo electrónico para registrarte. Si resultas ganador, el código se enviará directamente a tu bandeja de entrada.",
+        nameLabel: "Tu nombre o apodo *",
+        namePlaceholder: "Ej. Carlos Pérez",
         emailLabel: "Correo electrónico (para recibir el código) *",
         emailPlaceholder: "correo@ejemplo.com",
         robloxLabel: "Usuario de Roblox (opcional)",
         robloxPlaceholder: "Tu nombre de usuario en Roblox",
         btnSubmit: "Enviar registro",
         btnSending: "Enviando...",
+        errInvalidName: "Por favor, ingresa tu nombre o apodo para identificarte.",
         errInvalidEmail: "Por favor, ingresa un correo electrónico válido.",
-        successMsg: "¡Registro enviado! Tu correo ya fue recibido para el sorteo y envío del código.",
+        successMsg: "¡Registro enviado! Tus datos ya fueron recibidos. Puedes revisar la pestaña «¿Cómo canjear?» para ver cómo usar el código.",
         errNetwork: "No se pudo enviar. Inténtalo de nuevo en unos momentos.",
+        guideEyebrow: "GUÍA OFICIAL PASO A PASO",
+        guideTitle: "Cómo canjear tu código Robux",
+        guideSubtitle: "Cuando recibas el código ganador en tu correo, sigue estos 4 pasos en la página oficial de Roblox. Toma menos de 1 minuto.",
+        step1Title: "Abre tu correo y copia el código",
+        step1Desc: "Busca el mensaje con tu código PIN ganador (revisa también la carpeta de Spam o Correo no deseado) y cópialo completo.",
+        step2Title: "Entra a la página oficial de canje",
+        step2Desc: "Abre tu navegador (Chrome o Safari) y entra únicamente al sitio oficial:",
+        step3Title: "Inicia sesión en TU cuenta de Roblox",
+        step3Desc: "Asegúrate de haber iniciado sesión en tu propia cuenta donde quieres recibir los Robux.",
+        step4Title: "Pega el PIN y pulsa «Canjear / Redeem»",
+        step4Desc: "Pega el código en el cuadro «Código» y presiona el botón Canjear. El saldo se acreditará al instante.",
+        securityTip: "<strong>Aviso de seguridad:</strong> Nunca compartas tu contraseña de Roblox con nadie. El canje siempre se realiza directamente en <strong>roblox.com/redeem</strong>.",
+        officialBtn: "Ir a roblox.com/redeem ↗",
         noteLeft: "Tu registro se envía directamente al organizador",
         noteRight: "Revisa tu bandeja y correo no deseado"
       },
       zh: {
         badge: "ROBUX GIVEAWAY ENTRY",
+        tabRegister: "抽獎登記",
+        tabGuide: "序號兌換教學",
         eyebrow: "DIRECT CODE DELIVERY",
-        title: "填寫電子郵件參加抽獎",
-        subtitle: "輸入你的電子郵件完成登記。中獎後序號將直接寄送至你填寫的信箱，請確保信箱可正常收信。",
+        title: "填寫資料參加抽獎",
+        subtitle: "輸入你的名字與電子郵件完成登記。中獎後序號將直接寄送至你填寫的信箱，請確保信箱可正常收信。",
+        nameLabel: "你的名字或稱呼 *",
+        namePlaceholder: "例如：王小明 / Carlos",
         emailLabel: "電子郵件（接收序號用） *",
         emailPlaceholder: "name@example.com",
         robloxLabel: "Roblox 使用者名稱（選填）",
         robloxPlaceholder: "你的 Roblox 帳號名稱",
         btnSubmit: "送出登記",
         btnSending: "傳送中...",
+        errInvalidName: "請輸入你的名字或稱呼，方便辨識身分。",
         errInvalidEmail: "請輸入有效的電子郵件格式（例如 name@example.com）。",
-        successMsg: "登記成功！你的電子郵件已送出，開獎與序號發送將通知至該信箱。",
+        successMsg: "登記成功！你的資料已送出。可點上方「序號兌換教學」提前查看如何兌換序號。",
         errNetwork: "傳送失敗，請稍後再試或檢查網路連線。",
+        guideEyebrow: "OFFICIAL REDEEM GUIDE",
+        guideTitle: "如何兌換你的 Robux 序號",
+        guideSubtitle: "收到中獎信件裡的序號後，只要照著下面 4 個步驟到 Roblox 官方兌換頁面操作即可，1 分鐘內完成。",
+        step1Title: "打開電子郵件並複製序號",
+        step1Desc: "在收件匣（或垃圾郵件匣）找到中獎通知信，完整複製信中的禮品卡 PIN 序號。",
+        step2Title: "前往 Roblox 官方兌換頁面",
+        step2Desc: "使用手機或電腦瀏覽器（Chrome / Safari）開啟官方兌換網址：",
+        step3Title: "登入你自己的 Roblox 帳號",
+        step3Desc: "確認畫面上登入的是你要領取 Robux 的本人帳號。",
+        step4Title: "貼上序號並點擊「兌換 / Redeem」",
+        step4Desc: "將序號貼入「代碼 / Code」輸入框，按下兌換按鈕，點數就會立即入帳。",
+        securityTip: "<strong>安全提醒：</strong>請勿將 Roblox 密碼提供給任何人或第三方網站，所有序號一律只在官方 <strong>roblox.com/redeem</strong> 兌換。",
+        officialBtn: "前往官方兌換頁面 roblox.com/redeem ↗",
         noteLeft: "登記資料將直接傳送至主辦信箱",
         noteRight: "請留意收件匣與垃圾信件"
       }
@@ -513,9 +761,13 @@
     let currentLang = "es";
     const els = {
       badge: document.getElementById("badge-text"),
+      tabRegisterText: document.getElementById("tab-register-text"),
+      tabGuideText: document.getElementById("tab-guide-text"),
       eyebrow: document.getElementById("eyebrow"),
       title: document.getElementById("title"),
       subtitle: document.getElementById("subtitle"),
+      nameLabel: document.getElementById("name-label"),
+      nameInput: document.getElementById("name-input"),
       emailLabel: document.getElementById("email-label"),
       emailInput: document.getElementById("email-input"),
       robloxLabel: document.getElementById("roblox-label"),
@@ -523,6 +775,19 @@
       submitBtn: document.getElementById("submit-btn"),
       btnText: document.getElementById("btn-text"),
       feedback: document.getElementById("feedback"),
+      guideEyebrow: document.getElementById("guide-eyebrow"),
+      guideTitle: document.getElementById("guide-title"),
+      guideSubtitle: document.getElementById("guide-subtitle"),
+      step1Title: document.getElementById("step1-title"),
+      step1Desc: document.getElementById("step1-desc"),
+      step2Title: document.getElementById("step2-title"),
+      step2Desc: document.getElementById("step2-desc"),
+      step3Title: document.getElementById("step3-title"),
+      step3Desc: document.getElementById("step3-desc"),
+      step4Title: document.getElementById("step4-title"),
+      step4Desc: document.getElementById("step4-desc"),
+      securityTip: document.getElementById("security-tip"),
+      officialBtn: document.getElementById("official-btn"),
       noteLeft: document.getElementById("note-left"),
       noteRight: document.getElementById("note-right"),
       form: document.getElementById("giveaway-form"),
@@ -534,9 +799,13 @@
       document.documentElement.lang = lang === "es" ? "es" : "zh-Hant";
       const t = i18n[lang];
       els.badge.textContent = t.badge;
+      els.tabRegisterText.textContent = t.tabRegister;
+      els.tabGuideText.textContent = t.tabGuide;
       els.eyebrow.textContent = t.eyebrow;
       els.title.textContent = t.title;
       els.subtitle.textContent = t.subtitle;
+      els.nameLabel.textContent = t.nameLabel;
+      els.nameInput.placeholder = t.namePlaceholder;
       els.emailLabel.textContent = t.emailLabel;
       els.emailInput.placeholder = t.emailPlaceholder;
       els.robloxLabel.textContent = t.robloxLabel;
@@ -544,6 +813,19 @@
       if (!els.submitBtn.disabled) {
         els.btnText.textContent = t.btnSubmit;
       }
+      els.guideEyebrow.textContent = t.guideEyebrow;
+      els.guideTitle.textContent = t.guideTitle;
+      els.guideSubtitle.textContent = t.guideSubtitle;
+      els.step1Title.textContent = t.step1Title;
+      els.step1Desc.textContent = t.step1Desc;
+      els.step2Title.textContent = t.step2Title;
+      els.step2Desc.textContent = t.step2Desc;
+      els.step3Title.textContent = t.step3Title;
+      els.step3Desc.textContent = t.step3Desc;
+      els.step4Title.textContent = t.step4Title;
+      els.step4Desc.textContent = t.step4Desc;
+      els.securityTip.innerHTML = t.securityTip;
+      els.officialBtn.textContent = t.officialBtn;
       els.noteLeft.textContent = t.noteLeft;
       els.noteRight.textContent = t.noteRight;
 
@@ -554,6 +836,16 @@
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+    });
+
+    // Tab switcher
+    document.querySelectorAll(".mode-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.tab;
+        document.querySelectorAll(".mode-tab").forEach((t) => t.classList.toggle("active", t === tab));
+        document.getElementById("panel-register").classList.toggle("active", target === "register");
+        document.getElementById("panel-guide").classList.toggle("active", target === "guide");
+      });
     });
 
     els.card.addEventListener("pointermove", (e) => {
@@ -576,8 +868,15 @@
     els.form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const t = i18n[currentLang];
+      const nameVal = els.nameInput.value.trim();
       const emailVal = els.emailInput.value.trim();
       const robloxVal = els.robloxInput.value.trim();
+
+      if (!nameVal) {
+        showFeedback("error", t.errInvalidName);
+        els.nameInput.focus();
+        return;
+      }
 
       if (!isValidEmail(emailVal)) {
         showFeedback("error", t.errInvalidEmail);
@@ -597,10 +896,11 @@
             "Accept": "application/json"
           },
           body: JSON.stringify({
-            email: emailVal,
-            roblox_username: robloxVal || "(Sin especificar)",
-            submitted_at: new Date().toISOString(),
-            _subject: `【ROBUX 抽獎】Nuevo correo: ${emailVal}`
+            Nombre: nameVal,
+            Email: emailVal,
+            Roblox: robloxVal || "(Sin especificar)",
+            Fecha: new Date().toISOString(),
+            _subject: `【ROBUX 抽獎】${nameVal} (${emailVal})`
           })
         });
 
