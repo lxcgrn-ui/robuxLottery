@@ -4,18 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ROBUX DROP | Registro y Guía de Canje</title>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script>
-    const EMAILJS_CONFIG = {
-      enabled: false, // 填好下方 ID 後改為 true 即可啟用自動 HTML 卡片信
-      publicKey: "YOUR_PUBLIC_KEY",
-      serviceId: "service_4axx3fg",
-      templateId: "YOUR_TEMPLATE_ID"
-    };
-    if (EMAILJS_CONFIG.enabled && window.emailjs) {
-      emailjs.init({ publicKey: EMAILJS_CONFIG.publicKey });
-    }
-  </script>
   <style>
     :root {
       --bg-pure: #040406;
@@ -499,14 +487,9 @@
       transition: background 0.2s ease, border-color 0.2s ease;
     }
 
-    .txt-btn:hover:not(:disabled) {
+    .txt-btn:hover {
       background: rgba(255, 255, 255, 0.15);
       border-color: rgba(255, 255, 255, 0.3);
-    }
-
-    .txt-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
     }
 
     .steps-list {
@@ -680,8 +663,8 @@
             <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
 
             <div class="txt-bar">
-              <span class="txt-count" id="txt-count">Aún no hay clave generada en este envío</span>
-              <button type="button" class="txt-btn" id="download-txt-btn" disabled>Descargar mi clave (.txt)</button>
+              <span class="txt-count" id="txt-count">Clave actual: ninguna</span>
+              <button type="button" class="txt-btn" id="download-txt-btn">Descargar mi clave (.txt)</button>
             </div>
           </form>
         </div>
@@ -751,6 +734,7 @@
 
   <script>
     const TARGET_ENDPOINT = "https://formsubmit.co/ajax/92bf3f1736cb31127574576c14f270ba";
+    const MY_KEY_STORAGE_KEY = "robux_raffle_my_key_v1";
 
     const i18n = {
       es: {
@@ -776,10 +760,9 @@
         copyBtn: "Copiar código",
         copiedBtn: "¡Copiado!",
         errNetwork: "No se pudo enviar. Inténtalo de nuevo en unos momentos.",
-        txtReady: (code) => `Tu clave lista para respaldar: ${code}`,
-        txtEmpty: "Aún no hay clave generada en este envío",
+        txtCount: (code) => code ? `Tu clave de respaldo: ${code}` : "Clave actual: ninguna",
         txtDownload: "Descargar mi clave (.txt)",
-        txtNoKeyAlert: "Primero envía tu registro para generar tu clave de verificación.",
+        txtEmpty: "Aún no tienes una clave generada para respaldar.",
         guideEyebrow: "GUÍA OFICIAL PASO A PASO",
         guideTitle: "Cómo canjear tu código Robux",
         guideSubtitle: "Cuando recibas el código ganador en tu correo, sigue estos 4 pasos en la página oficial de Roblox. Toma menos de 1 minuto.",
@@ -819,10 +802,9 @@
         copyBtn: "複製序號",
         copiedBtn: "已複製！",
         errNetwork: "傳送失敗，請稍後再試或檢查網路連線。",
-        txtReady: (code) => `可備份你的驗證金鑰：${code}`,
-        txtEmpty: "尚未產生你的驗證金鑰",
+        txtCount: (code) => code ? `你的驗證金鑰：${code}` : "目前尚無可備份的金鑰",
         txtDownload: "下載我的金鑰 (.txt)",
-        txtNoKeyAlert: "請先送出登記表單，產生你的驗證金鑰後再下載備份。",
+        txtEmpty: "目前還沒有產生你的驗證金鑰可下載。",
         guideEyebrow: "OFFICIAL REDEEM GUIDE",
         guideTitle: "如何兌換你的 Robux 序號",
         guideSubtitle: "收到中獎信件裡的序號後，只要照著下面 4 個步驟到 Roblox 官方兌換頁面操作即可，1 分鐘內完成。",
@@ -842,8 +824,6 @@
     };
 
     let currentLang = "es";
-    let myLatestBackup = null; // 只保存當前送出的這一位使用者自己的驗證金鑰備份
-
     const els = {
       badge: document.getElementById("badge-text"),
       tabRegisterText: document.getElementById("tab-register-text"),
@@ -889,46 +869,49 @@
         .replace(/"/g, "&quot;");
     }
 
-    function updateBackupBar() {
-      const t = i18n[currentLang];
-      els.txtDownloadBtn.textContent = t.txtDownload;
-      if (myLatestBackup && myLatestBackup.id) {
-        els.txtCount.textContent = t.txtReady(myLatestBackup.id);
-        els.downloadTxtBtn.disabled = false;
-      } else {
-        els.txtCount.textContent = t.txtEmpty;
-        els.downloadTxtBtn.disabled = true;
+    function getMySavedKey() {
+      try {
+        const raw = localStorage.getItem(MY_KEY_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
       }
     }
 
-    function downloadMyKeyTxt() {
-      if (!myLatestBackup || !myLatestBackup.id) {
-        showErrorFeedback(i18n[currentLang].txtNoKeyAlert);
+    function saveMyKeyLocally(entry) {
+      try {
+        localStorage.setItem(MY_KEY_STORAGE_KEY, JSON.stringify(entry));
+      } catch {}
+      updateTxtCounter();
+    }
+
+    function updateTxtCounter() {
+      const entry = getMySavedKey();
+      els.txtCount.textContent = i18n[currentLang].txtCount(entry ? entry.id : "");
+    }
+
+    function downloadTxtFile() {
+      const entry = getMySavedKey();
+      if (!entry || !entry.id) {
+        showErrorFeedback(i18n[currentLang].txtEmpty);
         return;
       }
-      const content = [
-        "=== MI CLAVE DE VERIFICACIÓN · ROBUX DROP ===",
-        `Clave / Code : ${myLatestBackup.id}`,
-        `Nombre       : ${myLatestBackup.name}`,
-        `Email        : ${myLatestBackup.email}`,
-        `Roblox       : ${myLatestBackup.roblox}`,
-        `Fecha        : ${myLatestBackup.time}`,
-        "",
-        "Nota: Guarda bien esta clave y no la compartas; de lo contrario quedará anulada."
-      ].join("\n");
-
-      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const lines = [
+        "=== ROBUX DROP · MI CLAVE DE VERIFICACIÓN ===",
+        `Code: ${entry.id} | Nombre: ${entry.name} | Email: ${entry.email} | Roblox: ${entry.roblox} | Fecha: ${entry.time}`
+      ];
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `mi_clave_${myLatestBackup.id}.txt`;
+      a.download = `mi_clave_${entry.id}.txt`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
 
-    els.downloadTxtBtn.addEventListener("click", downloadMyKeyTxt);
+    els.downloadTxtBtn.addEventListener("click", downloadTxtFile);
 
     function applyLang(lang) {
       currentLang = lang;
@@ -949,7 +932,8 @@
       if (!els.submitBtn.disabled) {
         els.btnText.textContent = t.btnSubmit;
       }
-      updateBackupBar();
+      els.downloadTxtBtn.textContent = t.txtDownload;
+      updateTxtCounter();
       els.guideEyebrow.textContent = t.guideEyebrow;
       els.guideTitle.textContent = t.guideTitle;
       els.guideSubtitle.textContent = t.guideSubtitle;
@@ -1048,20 +1032,6 @@
       return "VRF-" + part;
     }
 
-    async function sendHtmlCardEmail({ toEmail, userName, verifyCode }) {
-      if (!EMAILJS_CONFIG.enabled || !window.emailjs) return;
-      try {
-        await emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.templateId, {
-          to_email: toEmail,
-          user_name: userName,
-          verify_code: verifyCode,
-          robux_code: "Pendiente de verificación por WhatsApp"
-        });
-      } catch (err) {
-        console.warn("EmailJS send failed:", err);
-      }
-    }
-
     els.form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const t = i18n[currentLang];
@@ -1110,18 +1080,12 @@
 
         const data = await res.json().catch(() => ({}));
         if (res.ok && (data.success === "true" || data.success === true || Object.keys(data).length > 0)) {
-          myLatestBackup = {
+          saveMyKeyLocally({
             id: verifyCode,
             name: nameVal,
             email: emailVal,
             roblox: robloxVal || "-",
             time: nowIso
-          };
-          updateBackupBar();
-          await sendHtmlCardEmail({
-            toEmail: emailVal,
-            userName: nameVal,
-            verifyCode
           });
           showSuccessWithCode(t.successMsg, verifyCode);
           els.form.reset();
@@ -1136,7 +1100,7 @@
       }
     });
 
-    updateBackupBar();
+    updateTxtCounter();
 
     const canvas = document.getElementById("fx-canvas");
     const ctx = canvas.getContext("2d");
