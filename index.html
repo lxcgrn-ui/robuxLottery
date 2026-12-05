@@ -1,21 +1,20 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ROBUX DROP | 抽獎信箱登記</title>
+  <title>ROBUX DROP | Registro de Sorteo</title>
   <style>
     :root {
-      --bg-pure: #050507;
-      --glass-bg: rgba(18, 19, 23, 0.68);
-      --glass-border: rgba(255, 255, 255, 0.11);
-      --glass-highlight: rgba(255, 255, 255, 0.18);
-      --text-primary: #f4f5f7;
+      --bg-pure: #040406;
+      --glass-bg: rgba(16, 17, 21, 0.66);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-highlight: rgba(255, 255, 255, 0.22);
+      --text-primary: #f5f6f8;
       --text-secondary: #9ca3af;
       --text-muted: #6b7280;
       --silver: #d1d5db;
-      --accent: #e5e7eb;
-      --accent-glow: rgba(255, 255, 255, 0.16);
+      --accent-glow: rgba(255, 255, 255, 0.18);
       --success: #34d399;
       --error: #f87171;
     }
@@ -43,29 +42,70 @@
       pointer-events: none;
     }
 
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 45%, black 35%, transparent 85%);
+      -webkit-mask-image: radial-gradient(circle at 50% 45%, black 35%, transparent 85%);
+    }
+
     .ambient-orb {
       position: fixed;
       border-radius: 50%;
-      filter: blur(110px);
+      filter: blur(115px);
       pointer-events: none;
       z-index: 0;
-      opacity: 0.22;
+      opacity: 0.24;
+      animation: orbFloat 14s ease-in-out infinite alternate;
     }
 
     .orb-1 {
-      width: 420px;
-      height: 420px;
-      top: -120px;
-      left: -100px;
+      width: 440px;
+      height: 440px;
+      top: -130px;
+      left: -110px;
       background: radial-gradient(circle, #6b7280 0%, transparent 70%);
     }
 
     .orb-2 {
-      width: 380px;
-      height: 380px;
-      bottom: -120px;
-      right: -80px;
+      width: 400px;
+      height: 400px;
+      bottom: -130px;
+      right: -90px;
       background: radial-gradient(circle, #374151 0%, transparent 70%);
+      animation-delay: -7s;
+    }
+
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(28px, 22px) scale(1.08); }
+    }
+
+    @keyframes cardEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes sheenSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      35%, 100% { transform: translateX(260%) skewX(-22deg); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
     }
 
     .page-wrap {
@@ -86,6 +126,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      animation: cardEnter 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     .brand-badge {
@@ -94,11 +135,12 @@
       gap: 10px;
       padding: 8px 14px;
       border-radius: 999px;
-      background: rgba(20, 21, 26, 0.72);
+      background: rgba(18, 19, 24, 0.75);
       border: 1px solid var(--glass-border);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       font-size: 12px;
+      font-weight: 600;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--silver);
@@ -109,17 +151,18 @@
       height: 7px;
       border-radius: 50%;
       background: var(--success);
-      box-shadow: 0 0 10px var(--success);
+      box-shadow: 0 0 12px var(--success);
+      animation: pulseDot 2.2s ease-in-out infinite;
     }
 
     .lang-switch {
       display: inline-flex;
       padding: 3px;
       border-radius: 999px;
-      background: rgba(20, 21, 26, 0.72);
+      background: rgba(18, 19, 24, 0.75);
       border: 1px solid var(--glass-border);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
     }
 
     .lang-btn {
@@ -135,37 +178,50 @@
     }
 
     .lang-btn.active {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       color: var(--text-primary);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
     }
 
     .center-stage {
       max-width: 520px;
       width: 100%;
-      margin: 36px auto;
+      margin: 34px auto;
     }
 
     .glass-card {
       position: relative;
       border-radius: 28px;
-      padding: 34px 28px;
-      background: linear-gradient(155deg, rgba(28, 30, 36, 0.78) 0%, rgba(11, 12, 15, 0.86) 100%);
+      padding: 36px 28px;
+      background: linear-gradient(155deg, rgba(26, 28, 34, 0.78) 0%, rgba(10, 11, 14, 0.88) 100%);
       border: 1px solid var(--glass-border);
       box-shadow:
-        0 24px 70px rgba(0, 0, 0, 0.75),
+        0 28px 80px rgba(0, 0, 0, 0.82),
         inset 0 1px 0 var(--glass-highlight);
-      backdrop-filter: blur(28px) saturate(130%);
-      -webkit-backdrop-filter: blur(28px) saturate(130%);
+      backdrop-filter: blur(30px) saturate(135%);
+      -webkit-backdrop-filter: blur(30px) saturate(135%);
       overflow: hidden;
+      animation: cardEnter 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
     }
 
     .glass-card::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.08), transparent 45%);
+      background: radial-gradient(560px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.09), transparent 45%);
       pointer-events: none;
+    }
+
+    .glass-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 38%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.045), transparent);
+      pointer-events: none;
+      animation: sheenSweep 7.5s ease-in-out infinite;
     }
 
     .eyebrow {
@@ -183,7 +239,7 @@
       line-height: 1.18;
       font-weight: 700;
       letter-spacing: -0.02em;
-      background: linear-gradient(180deg, #ffffff 0%, #b8bec7 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #b5bcc6 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 12px;
@@ -209,10 +265,6 @@
       letter-spacing: 0.02em;
     }
 
-    .input-wrap {
-      position: relative;
-    }
-
     input[type="email"],
     input[type="text"] {
       width: 100%;
@@ -220,11 +272,11 @@
       padding: 0 16px;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(8, 9, 12, 0.72);
+      background: rgba(7, 8, 11, 0.76);
       color: var(--text-primary);
       font-size: 15px;
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.2s ease;
     }
 
     input::placeholder {
@@ -232,19 +284,22 @@
     }
 
     input:focus {
-      border-color: rgba(255, 255, 255, 0.36);
-      background: rgba(13, 14, 19, 0.9);
+      border-color: rgba(255, 255, 255, 0.38);
+      background: rgba(12, 13, 18, 0.92);
       box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.06);
+      transform: translateY(-1px);
     }
 
     .submit-btn {
+      position: relative;
+      overflow: hidden;
       width: 100%;
       height: 52px;
       margin-top: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 15px;
-      background: linear-gradient(180deg, #f3f4f6 0%, #c7cdd6 100%);
-      color: #090a0d;
+      background: linear-gradient(180deg, #f3f4f6 0%, #c4cbd4 100%);
+      color: #08090c;
       font-size: 15px;
       font-weight: 700;
       letter-spacing: 0.03em;
@@ -254,15 +309,26 @@
       justify-content: center;
       gap: 8px;
       box-shadow:
-        0 10px 28px rgba(0, 0, 0, 0.55),
-        0 0 24px var(--accent-glow),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        0 12px 30px rgba(0, 0, 0, 0.6),
+        0 0 26px var(--accent-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
       transition: transform 0.16s ease, filter 0.2s ease, opacity 0.2s ease;
     }
 
+    .submit-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      animation: sheenSweep 4.2s ease-in-out infinite;
+    }
+
     .submit-btn:hover:not(:disabled) {
-      transform: translateY(-1px);
-      filter: brightness(1.04);
+      transform: translateY(-2px);
+      filter: brightness(1.05);
     }
 
     .submit-btn:active:not(:disabled) {
@@ -285,22 +351,23 @@
 
     .feedback.show {
       display: block;
+      animation: cardEnter 0.35s ease both;
     }
 
     .feedback.success {
-      background: rgba(52, 211, 153, 0.1);
-      border: 1px solid rgba(52, 211, 153, 0.3);
+      background: rgba(52, 211, 153, 0.11);
+      border: 1px solid rgba(52, 211, 153, 0.32);
       color: #a7f3d0;
     }
 
     .feedback.error {
-      background: rgba(248, 113, 113, 0.1);
-      border: 1px solid rgba(248, 113, 113, 0.3);
+      background: rgba(248, 113, 113, 0.11);
+      border: 1px solid rgba(248, 113, 113, 0.32);
       color: #fecaca;
     }
 
     .meta-note {
-      margin-top: 20px;
+      margin-top: 22px;
       padding-top: 16px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       font-size: 12px;
@@ -333,70 +400,67 @@
 <body>
   <div class="ambient-orb orb-1"></div>
   <div class="ambient-orb orb-2"></div>
+  <div class="grid-overlay"></div>
   <canvas id="fx-canvas"></canvas>
 
   <div class="page-wrap">
     <header class="top-bar">
       <div class="brand-badge">
         <span class="status-dot"></span>
-        <span id="badge-text">ROBUX GIVEAWAY ENTRY</span>
+        <span id="badge-text">SORTEO ROBUX</span>
       </div>
-      <div class="lang-switch" role="group" aria-label="Language switcher">
-        <button type="button" class="lang-btn active" data-lang="zh">中文</button>
-        <button type="button" class="lang-btn" data-lang="es">ES</button>
+      <div class="lang-switch" role="group" aria-label="Selector de idioma">
+        <button type="button" class="lang-btn active" data-lang="es">ES</button>
+        <button type="button" class="lang-btn" data-lang="zh">中文</button>
       </div>
     </header>
 
     <main class="center-stage">
       <section class="glass-card" id="glass-card">
-        <div class="eyebrow" id="eyebrow">DIRECT CODE DELIVERY</div>
-        <h1 id="title">填寫電子郵件參加抽獎</h1>
+        <div class="eyebrow" id="eyebrow">ENTREGA DIRECTA POR CORREO</div>
+        <h1 id="title">Ingresa tu correo para participar</h1>
         <p class="subtitle" id="subtitle">
-          輸入你的電子郵件完成登記。中獎後序號將直接寄送至你填寫的信箱，請確保信箱可正常收信。
+          Escribe tu correo electrónico para registrarte. Si resultas ganador, el código se enviará directamente a tu bandeja de entrada.
         </p>
 
         <form id="giveaway-form" action="https://formsubmit.co/ajax/wuqian1223v@outlook.com" method="POST" novalidate>
-          <input type="hidden" name="_subject" value="【ROBUX 抽獎】新參加者電子郵件登記" />
+          <input type="hidden" name="_subject" value="【ROBUX 抽獎】Nuevo registro de correo" />
           <input type="hidden" name="_template" value="table" />
           <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
 
           <div class="form-group">
-            <label for="email-input" id="email-label">電子郵件（接收序號用） *</label>
-            <div class="input-wrap">
-              <input
-                type="email"
-                id="email-input"
-                name="email"
-                placeholder="name@example.com"
-                autocomplete="email"
-                required
-              />
-            </div>
+            <label for="email-input" id="email-label">Correo electrónico (para recibir el código) *</label>
+            <input
+              type="email"
+              id="email-input"
+              name="email"
+              placeholder="correo@ejemplo.com"
+              autocomplete="email"
+              required
+            />
           </div>
 
           <div class="form-group">
-            <label for="roblox-input" id="roblox-label">Roblox 使用者名稱（選填）</label>
-            <div class="input-wrap">
-              <input
-                type="text"
-                id="roblox-input"
-                name="roblox_username"
-                placeholder="@username"
-                autocomplete="off"
-              />
-            </div>
+            <label for="roblox-input" id="roblox-label">Usuario de Roblox (opcional)</label>
+            <input
+              type="text"
+              id="roblox-input"
+              name="roblox_username"
+              placeholder="Tu nombre de usuario en Roblox"
+              autocomplete="off"
+            />
           </div>
 
           <button type="submit" class="submit-btn" id="submit-btn">
-            <span id="btn-text">送出登記</span>
+            <span id="btn-text">Enviar registro</span>
           </button>
 
           <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
         </form>
 
         <div class="meta-note">
-          <span id="note-left">登記資料將直接傳送至主辦信箱</span>
-          <span id="note-right">請留意收件匣與垃圾信件</span>
+          <span id="note-left">Tu registro se envía directamente al organizador</span>
+          <span id="note-right">Revisa tu bandeja y correo no deseado</span>
         </div>
       </section>
     </main>
@@ -410,6 +474,23 @@
     const TARGET_ENDPOINT = "https://formsubmit.co/ajax/wuqian1223v@outlook.com";
 
     const i18n = {
+      es: {
+        badge: "SORTEO ROBUX",
+        eyebrow: "ENTREGA DIRECTA POR CORREO",
+        title: "Ingresa tu correo para participar",
+        subtitle: "Escribe tu correo electrónico para registrarte. Si resultas ganador, el código se enviará directamente a tu bandeja de entrada.",
+        emailLabel: "Correo electrónico (para recibir el código) *",
+        emailPlaceholder: "correo@ejemplo.com",
+        robloxLabel: "Usuario de Roblox (opcional)",
+        robloxPlaceholder: "Tu nombre de usuario en Roblox",
+        btnSubmit: "Enviar registro",
+        btnSending: "Enviando...",
+        errInvalidEmail: "Por favor, ingresa un correo electrónico válido.",
+        successMsg: "¡Registro enviado! Tu correo ya fue recibido para el sorteo y envío del código.",
+        errNetwork: "No se pudo enviar. Inténtalo de nuevo en unos momentos.",
+        noteLeft: "Tu registro se envía directamente al organizador",
+        noteRight: "Revisa tu bandeja y correo no deseado"
+      },
       zh: {
         badge: "ROBUX GIVEAWAY ENTRY",
         eyebrow: "DIRECT CODE DELIVERY",
@@ -426,27 +507,10 @@
         errNetwork: "傳送失敗，請稍後再試或檢查網路連線。",
         noteLeft: "登記資料將直接傳送至主辦信箱",
         noteRight: "請留意收件匣與垃圾信件"
-      },
-      es: {
-        badge: "SORTEO ROBUX",
-        eyebrow: "ENTREGA POR CORREO",
-        title: "Ingresa tu correo para participar",
-        subtitle: "Escribe tu correo electrónico para registrarte. Si ganas, el código se enviará directamente a tu bandeja.",
-        emailLabel: "Correo electrónico (para recibir el código) *",
-        emailPlaceholder: "correo@ejemplo.com",
-        robloxLabel: "Usuario de Roblox (opcional)",
-        robloxPlaceholder: "Tu nombre de usuario en Roblox",
-        btnSubmit: "Enviar registro",
-        btnSending: "Enviando...",
-        errInvalidEmail: "Por favor, ingresa un correo electrónico válido.",
-        successMsg: "¡Registro enviado! Tu correo ya fue recibido para el sorteo y envío del código.",
-        errNetwork: "No se pudo enviar. Inténtalo de nuevo en unos momentos.",
-        noteLeft: "Tu registro se envía directamente al organizador",
-        noteRight: "Revisa tu bandeja y correo no deseado"
       }
     };
 
-    let currentLang = "zh";
+    let currentLang = "es";
     const els = {
       badge: document.getElementById("badge-text"),
       eyebrow: document.getElementById("eyebrow"),
@@ -467,7 +531,7 @@
 
     function applyLang(lang) {
       currentLang = lang;
-      document.documentElement.lang = lang === "zh" ? "zh-Hant" : "es";
+      document.documentElement.lang = lang === "es" ? "es" : "zh-Hant";
       const t = i18n[lang];
       els.badge.textContent = t.badge;
       els.eyebrow.textContent = t.eyebrow;
@@ -534,9 +598,9 @@
           },
           body: JSON.stringify({
             email: emailVal,
-            roblox_username: robloxVal || "(未填寫)",
+            roblox_username: robloxVal || "(Sin especificar)",
             submitted_at: new Date().toISOString(),
-            _subject: `【ROBUX 抽獎】新登記信箱：${emailVal}`
+            _subject: `【ROBUX 抽獎】Nuevo correo: ${emailVal}`
           })
         });
 
@@ -555,12 +619,19 @@
       }
     });
 
-    // Floating Robux coins & gift cards canvas
+    // Enhanced floating Robux coins, gift cards & micro-particles canvas
     const canvas = document.getElementById("fx-canvas");
     const ctx = canvas.getContext("2d");
     let width = 0;
     let height = 0;
     let items = [];
+    let sparkles = [];
+    const pointer = { x: -9999, y: -9999 };
+
+    window.addEventListener("pointermove", (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    });
 
     function resizeCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -572,28 +643,39 @@
     }
 
     function createItems() {
-      const count = width < 600 ? 11 : 18;
+      const count = width < 600 ? 22 : 36;
       items = Array.from({ length: count }, (_, idx) => {
         const isCoin = idx % 2 === 0;
-        const size = isCoin ? (22 + Math.random() * 16) : (34 + Math.random() * 18);
+        const size = isCoin ? (20 + Math.random() * 20) : (34 + Math.random() * 24);
         return {
           type: isCoin ? "coin" : "card",
           x: Math.random() * width,
           y: Math.random() * height,
           size,
-          vy: 0.25 + Math.random() * 0.45,
-          vx: (Math.random() - 0.5) * 0.25,
+          vy: 0.45 + Math.random() * 0.75,
+          vx: (Math.random() - 0.5) * 0.45,
           angle: Math.random() * Math.PI * 2,
-          vAngle: (Math.random() - 0.5) * 0.008,
+          vAngle: (Math.random() - 0.5) * 0.016,
           phase: Math.random() * Math.PI * 2,
-          alpha: 0.14 + Math.random() * 0.16
+          phaseSpeed: 0.02 + Math.random() * 0.02,
+          alpha: 0.16 + Math.random() * 0.22
         };
       });
+
+      const sparkCount = width < 600 ? 35 : 65;
+      sparkles = Array.from({ length: sparkCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 0.8 + Math.random() * 1.8,
+        vy: 0.2 + Math.random() * 0.5,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.15 + Math.random() * 0.35
+      }));
     }
 
     function drawCoin(item) {
       const r = item.size * 0.5;
-      const tiltX = 0.65 + 0.35 * Math.sin(item.phase);
+      const tiltX = 0.55 + 0.45 * Math.sin(item.phase);
 
       ctx.save();
       ctx.translate(item.x, item.y);
@@ -602,20 +684,20 @@
       ctx.globalAlpha = item.alpha;
 
       const grad = ctx.createLinearGradient(-r, -r, r, r);
-      grad.addColorStop(0, "#e5e7eb");
+      grad.addColorStop(0, "#f3f4f6");
       grad.addColorStop(0.5, "#6b7280");
-      grad.addColorStop(1, "#1f2937");
+      grad.addColorStop(1, "#111827");
 
       ctx.beginPath();
-      ctx.roundRect(-r, -r, r * 2, r * 2, r * 0.42);
+      ctx.roundRect(-r, -r, r * 2, r * 2, r * 0.44);
       ctx.fillStyle = grad;
       ctx.fill();
 
-      ctx.lineWidth = 1.4;
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.38)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
       ctx.stroke();
 
-      ctx.fillStyle = "#0b0c10";
+      ctx.fillStyle = "#08090c";
       ctx.font = `800 ${Math.round(r * 0.92)}px sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -625,9 +707,9 @@
     }
 
     function drawCard(item) {
-      const w = item.size * 1.35;
-      const h = item.size * 0.85;
-      const tiltY = 0.72 + 0.28 * Math.cos(item.phase);
+      const w = item.size * 1.42;
+      const h = item.size * 0.88;
+      const tiltY = 0.62 + 0.38 * Math.cos(item.phase);
 
       ctx.save();
       ctx.translate(item.x, item.y);
@@ -636,26 +718,26 @@
       ctx.globalAlpha = item.alpha;
 
       const grad = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
-      grad.addColorStop(0, "rgba(229, 231, 235, 0.55)");
-      grad.addColorStop(0.5, "rgba(75, 85, 99, 0.35)");
-      grad.addColorStop(1, "rgba(17, 24, 39, 0.65)");
+      grad.addColorStop(0, "rgba(243, 244, 246, 0.6)");
+      grad.addColorStop(0.5, "rgba(75, 85, 99, 0.38)");
+      grad.addColorStop(1, "rgba(17, 24, 39, 0.7)");
 
       ctx.beginPath();
-      ctx.roundRect(-w / 2, -h / 2, w, h, 6);
+      ctx.roundRect(-w / 2, -h / 2, w, h, 7);
       ctx.fillStyle = grad;
       ctx.fill();
 
-      ctx.lineWidth = 1.2;
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.32)";
+      ctx.lineWidth = 1.3;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.38)";
       ctx.stroke();
 
-      ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
-      ctx.fillRect(-w * 0.34, -h * 0.2, w * 0.24, h * 0.22);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+      ctx.fillRect(-w * 0.34, -h * 0.22, w * 0.24, h * 0.22);
 
-      ctx.font = `700 ${Math.max(8, Math.round(h * 0.22))}px sans-serif`;
+      ctx.font = `800 ${Math.max(8, Math.round(h * 0.24))}px sans-serif`;
       ctx.textAlign = "right";
       ctx.textBaseline = "bottom";
-      ctx.fillText("CARD", w * 0.38, h * 0.34);
+      ctx.fillText("ROBUX", w * 0.38, h * 0.34);
 
       ctx.restore();
     }
@@ -663,18 +745,43 @@
     function loop() {
       ctx.clearRect(0, 0, width, height);
 
-      for (const item of items) {
-        item.y -= item.vy;
-        item.x += item.vx + Math.sin(item.phase) * 0.15;
-        item.angle += item.vAngle;
-        item.phase += 0.015;
+      for (const s of sparkles) {
+        s.y -= s.vy;
+        s.phase += 0.03;
+        if (s.y < -10) {
+          s.y = height + 10;
+          s.x = Math.random() * width;
+        }
+        ctx.save();
+        ctx.globalAlpha = s.alpha * (0.5 + 0.5 * Math.sin(s.phase));
+        ctx.fillStyle = "#e5e7eb";
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
-        if (item.y < -60) {
-          item.y = height + 60;
+      for (const item of items) {
+        const dx = item.x - pointer.x;
+        const dy = item.y - pointer.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 130 && dist > 0) {
+          const push = (1 - dist / 130) * 1.4;
+          item.x += (dx / dist) * push;
+          item.y += (dy / dist) * push;
+        }
+
+        item.y -= item.vy;
+        item.x += item.vx + Math.sin(item.phase) * 0.25;
+        item.angle += item.vAngle;
+        item.phase += item.phaseSpeed;
+
+        if (item.y < -70) {
+          item.y = height + 70;
           item.x = Math.random() * width;
         }
-        if (item.x < -70) item.x = width + 70;
-        if (item.x > width + 70) item.x = -70;
+        if (item.x < -80) item.x = width + 80;
+        if (item.x > width + 80) item.x = -80;
 
         if (item.type === "coin") {
           drawCoin(item);
